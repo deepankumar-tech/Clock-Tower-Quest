@@ -1,0 +1,109 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  background: #101820;
+  color: #edf2eb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(32, 54, 59, 0.64), transparent 60%),
+    #101820;
+}
+
+.game-shell {
+  width: min(1120px, calc(100vw - 40px));
+  padding: 18px 0;
+}
+
+.masthead,
+.footer-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "DM Mono", Consolas, monospace;
+  letter-spacing: 0.12em;
+}
+
+.masthead {
+  padding: 0 2px 14px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #edf2eb;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.wordmark b {
+  color: #f2b84b;
+  font-weight: 500;
+}
+
+.wordmark-mark {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid #f2b84b;
+  border-radius: 6px;
+  color: #f2b84b;
+  font-size: 14px;
+}
+
+.build-label,
+.footer-note {
+  color: #8b9b9b;
+  font-size: 9px;
+}
+
+.game-frame {
+  overflow: hidden;
+  border: 1px solid #3c5151;
+  border-radius: 12px;
+  background: #152329;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.footer-note {
+  padding: 13px 2px 0;
+}
+
+.footer-note b {
+  color: #f2b84b;
+}
+
+@media (max-width: 600px) {
+  .game-shell {
+    width: calc(100vw - 20px);
+  }
+
+  .build-label,
+  .footer-note span:last-child {
+    display: none;
+  }
+}
