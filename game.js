@@ -26,6 +26,7 @@ const game = {
   dominoes: [],
   selectedDominoId: null,
   draggingDomino: null,
+  dragSnapshot: null,
   dragPreview: null,
   invalidPlacement: false,
   collisionContacts: new Set(),
@@ -1228,6 +1229,7 @@ function resetGameplayState() {
   game.activatedDominoIds = new Set();
   game.chainActive = false;
   game.draggingDomino = null;
+  game.dragSnapshot = null;
   game.dragPreview = null;
   game.selectedDominoId = null;
   game.particles = [];
@@ -1271,6 +1273,25 @@ function canvasPoint(event) {
     x: ((event.clientX - bounds.left) / bounds.width) * game.width,
     y: ((event.clientY - bounds.top) / bounds.height) * game.height,
   };
+}
+
+function cancelDominoDrag() {
+  const domino = game.draggingDomino;
+  const snapshot = game.dragSnapshot;
+  if (!domino || !snapshot) {
+    return;
+  }
+
+  domino.x = snapshot.x;
+  domino.y = snapshot.y;
+  domino.rotation = snapshot.rotation;
+  domino.placed = snapshot.placed;
+  domino.setState(snapshot.state);
+  game.dominoCount = game.dominoes.filter((item) => item.placed).length;
+  game.selectedDominoId = null;
+  game.draggingDomino = null;
+  game.dragSnapshot = null;
+  game.dragPreview = null;
 }
 
 function handleAction(id) {
@@ -1345,6 +1366,13 @@ canvas.addEventListener("pointerdown", (event) => {
     return;
   }
 
+  game.dragSnapshot = {
+    x: selected.x,
+    y: selected.y,
+    rotation: selected.rotation,
+    placed: selected.placed,
+    state: selected.state,
+  };
   selected.setState("selected");
   game.selectedDominoId = selected.id;
   game.draggingDomino = selected;
@@ -1407,6 +1435,7 @@ canvas.addEventListener("pointerup", (event) => {
       game.selectedDominoId = null;
     }
     game.draggingDomino = null;
+    game.dragSnapshot = null;
     game.dragPreview = null;
     return;
   }
@@ -1422,6 +1451,8 @@ canvas.addEventListener("pointerup", (event) => {
     handleAction(button.id);
   }
 });
+
+canvas.addEventListener("pointercancel", cancelDominoDrag);
 
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" || event.key.toLowerCase() === "p") {
