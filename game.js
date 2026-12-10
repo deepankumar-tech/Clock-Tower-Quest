@@ -475,6 +475,27 @@ function isValidRoomPosition(x, y, excludedId = null) {
   return getPlacementError(x, y, excludedId) === null;
 }
 
+function placeDominoAt(domino, x, y) {
+  const error = getPlacementError(x, y, domino.id);
+  if (error !== null) {
+    announceStatus(error);
+    return false;
+  }
+
+  domino.x = x;
+  domino.y = y;
+  domino.placed = true;
+  domino.setState("selected");
+  game.selectedDominoId = domino.id;
+  game.dominoCount = game.dominoes.filter((item) => item.placed).length;
+  if (game.tutorialStep <= 2) {
+    game.tutorialStep = 3;
+  }
+  playTone(180, 0.07);
+  announceStatus(`Domino placed. ${game.dominoCount} of ${game.dominoLimit} used.`);
+  return true;
+}
+
 function boundsOverlap(first, second, padding = 0) {
   return (
     first.x - padding < second.x + second.width &&
@@ -1487,25 +1508,38 @@ function moveButtonFocus(direction) {
   announceStatus(buttons[nextIndex].label);
 }
 
-function cyclePlacedDomino(direction) {
-  const placedDominoes = game.dominoes.filter((domino) => domino.placed);
-  if (placedDominoes.length === 0) {
+function cycleSelectedDomino(direction) {
+  if (game.dominoes.length === 0) {
     return false;
   }
-  const currentIndex = placedDominoes.findIndex(
+  const currentIndex = game.dominoes.findIndex(
     (domino) => domino.id === game.selectedDominoId,
   );
   const nextIndex = currentIndex < 0
-    ? direction > 0 ? 0 : placedDominoes.length - 1
-    : (currentIndex + direction + placedDominoes.length) %
-      placedDominoes.length;
-  const current = placedDominoes[currentIndex];
+    ? direction > 0 ? 0 : game.dominoes.length - 1
+    : (currentIndex + direction + game.dominoes.length) %
+      game.dominoes.length;
+  const current = game.dominoes[currentIndex];
   if (current?.state === "selected") {
     current.setState("inactive");
   }
-  const next = placedDominoes[nextIndex];
+  const next = game.dominoes[nextIndex];
   next.setState("selected");
   game.selectedDominoId = next.id;
+  if (next.placed) {
+    game.dragPreview = null;
+  } else {
+    const x = 220;
+    const y = 360;
+    const error = getPlacementError(x, y, next.id);
+    game.dragPreview = {
+      x,
+      y,
+      rotation: next.rotation,
+      valid: error === null,
+      error,
+    };
+  }
   return true;
 }
 
@@ -1598,21 +1632,7 @@ canvas.addEventListener("pointerup", (event) => {
     );
     game.invalidPlacement = !valid;
     if (valid) {
-      game.draggingDomino.x = point.x;
-      game.draggingDomino.y = point.y;
-      game.draggingDomino.placed = true;
-      game.draggingDomino.setState("selected");
-      playTone(180, 0.07);
-      game.selectedDominoId = game.draggingDomino.id;
-      game.dominoCount = game.dominoes.filter(
-        (domino) => domino.placed,
-      ).length;
-      announceStatus(
-        `Domino placed. ${game.dominoCount} of ${game.dominoLimit} used.`,
-      );
-      if (game.tutorialStep <= 2) {
-        game.tutorialStep = 3;
-      }
+      placeDominoAt(game.draggingDomino, point.x, point.y);
     } else {
       announceStatus(
         getPlacementError(point.x, point.y, game.draggingDomino.id) ??
@@ -1693,7 +1713,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (key === "tab" && !game.chainActive &&
-      cyclePlacedDomino(event.shiftKey ? -1 : 1)) {
+      cycleSelectedDomino(event.shiftKey ? -1 : 1)) {
     event.preventDefault();
     const selectedDomino = game.dominoes.find(
       (domino) => domino.id === game.selectedDominoId,
@@ -1711,7 +1731,6 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (
-    selected.placed &&
     !game.chainActive &&
     ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)
   ) {
@@ -1723,9 +1742,12 @@ window.addEventListener("keydown", (event) => {
       arrowleft: { x: -step, y: 0 },
       arrowright: { x: step, y: 0 },
     }[key];
+    const currentPosition = selected.placed
+      ? selected
+      : game.dragPreview ?? { x: 220, y: 360 };
     const nextPosition = {
-      x: selected.x + movement.x,
-      y: selected.y + movement.y,
+      x: currentPosition.x + movement.x,
+      y: currentPosition.y + movement.y,
     };
     const error = getPlacementError(
       nextPosition.x,
@@ -1733,11 +1755,38 @@ window.addEventListener("keydown", (event) => {
       selected.id,
     );
     if (error === null) {
-      selected.x = nextPosition.x;
-      selected.y = nextPosition.y;
-      announceStatus("Selected domino moved.");
+      if (selected.placed) {
+        selected.x = nextPosition.x;
+        selected.y = nextPosition.y;
+        announceStatus("Selected domino moved.");
+      } else {
+        game.dragPreview = {
+          ...game.dragPreview,
+          ...nextPosition,
+          rotation: selected.rotation,
+          valid: true,
+          error: null,
+        };
+        announceStatus("Placement preview moved. Press Enter to place.");
+      }
     } else {
+      if (!selected.placed && game.dragPreview) {
+        game.dragPreview.valid = false;
+        game.dragPreview.error = error;
+      }
       announceStatus(error);
+    }
+    return;
+  }
+
+  if (key === "enter" && !selected.placed && game.dragPreview) {
+    event.preventDefault();
+    if (game.dragPreview.valid) {
+      if (placeDominoAt(selected, game.dragPreview.x, game.dragPreview.y)) {
+        game.dragPreview = null;
+      }
+    } else {
+      announceStatus(game.dragPreview.error);
     }
     return;
   }
