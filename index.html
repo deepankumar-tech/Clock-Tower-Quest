@@ -24,11 +24,20 @@
         <canvas
           id="game-canvas"
           aria-label="Domino Reactor puzzle room"
+          aria-describedby="game-instructions game-status"
           tabindex="0"
         >
           Your browser does not support HTML Canvas.
         </canvas>
       </section>
+      <p class="visually-hidden" id="game-instructions">
+        Use the pointer to place dominoes. In menus, use the arrow keys and
+        Enter. During a level, use Tab to select a placed domino, R to rotate,
+        F or Space to ignite, Delete or Backspace to return it to the rack,
+        and P or Escape to pause.
+      </p>
+      <p class="visually-hidden" id="game-status" role="status"
+        aria-live="polite" aria-atomic="true"></p>
       <footer class="footer-note">
         <span>ARRANGE · CONNECT · IGNITE</span>
         <span>DOMINO REACTOR <b>—</b> TRAINING BUILD</span>

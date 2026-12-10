@@ -8,6 +8,14 @@ if (!(canvas instanceof HTMLCanvasElement) || !context) {
   throw new Error("Domino Reactor could not initialize its Canvas.");
 }
 
+const statusRegion = document.querySelector("#game-status");
+
+function announceStatus(message) {
+  if (statusRegion) {
+    statusRegion.textContent = message;
+  }
+}
+
 const game = {
   width: DESIGN_WIDTH,
   height: DESIGN_HEIGHT,
@@ -757,6 +765,7 @@ function updateTargetActivation() {
     writeStoredValue("dominoReactor.level2Completed", "true");
     writeStoredValue("dominoReactor.level2Score", String(game.score));
   }
+  announceStatus(`Level ${game.level} complete. Score ${game.score}.`);
   window.setTimeout(() => {
     if (game.targetActivated) {
       game.state = "complete";
@@ -1319,6 +1328,7 @@ function updateCountdown(deltaTime) {
     game.countdownActive = false;
     game.targetStatus = "TIMEOUT";
     game.state = "gameover";
+    announceStatus("Time expired. The chain was interrupted.");
   }
 }
 
@@ -1334,6 +1344,7 @@ function startLevel(level = 1) {
   game.state = "playing";
   game.attempts += 1;
   canvas.focus();
+  announceStatus(`Level ${level} started. Place dominoes and connect the chain.`);
 }
 
 function resetGameplayState() {
@@ -1381,6 +1392,7 @@ function restartLevel() {
   game.attempts += 1;
   game.state = "playing";
   canvas.focus();
+  announceStatus("Level restarted.");
 }
 
 function canvasPoint(event) {
@@ -1418,25 +1430,34 @@ function handleAction(id) {
   } else if (id === "levels") {
     game.previousState = "menu";
     game.state = "levels";
+    announceStatus("Level selection.");
   } else if (id === "settings") {
     game.previousState = "menu";
     game.state = "settings";
+    announceStatus("Settings.");
   } else if (id === "back") {
     game.state = "menu";
+    announceStatus("Main menu.");
   } else if (id === "toggleSound") {
     game.settings.sound = !game.settings.sound;
     writeStoredValue("dominoReactor.sound", String(game.settings.sound));
+    announceStatus(`Sound ${game.settings.sound ? "on" : "off"}.`);
   } else if (id === "toggleMotion") {
     game.settings.reducedMotion = !game.settings.reducedMotion;
     writeStoredValue(
       "dominoReactor.reducedMotion",
       String(game.settings.reducedMotion),
     );
+    announceStatus(
+      `Reduced motion ${game.settings.reducedMotion ? "on" : "off"}.`,
+    );
   } else if (id === "pauseHud") {
     game.previousState = "playing";
     game.state = "paused";
+    announceStatus("Game paused.");
   } else if (id === "resume") {
     game.state = "playing";
+    announceStatus("Game resumed.");
   } else if (id === "restart") {
     restartLevel();
   } else if (id === "retry") {
@@ -1445,9 +1466,11 @@ function handleAction(id) {
     game.state = "levels";
   } else if (id === "menu") {
     game.state = "menu";
+    announceStatus("Main menu.");
   } else if (id === "tutorial") {
     game.tutorialStep = 0;
     game.state = "playing";
+    announceStatus("Tutorial restarted.");
   }
 }
 
@@ -1461,6 +1484,7 @@ function moveButtonFocus(direction) {
   const nextIndex =
     (currentIndex + direction + buttons.length) % buttons.length;
   game.focusedButtonId = buttons[nextIndex].id;
+  announceStatus(buttons[nextIndex].label);
 }
 
 function cyclePlacedDomino(direction) {
@@ -1527,6 +1551,7 @@ canvas.addEventListener("pointerdown", (event) => {
   game.selectedDominoId = selected.id;
   game.draggingDomino = selected;
   canvas.setPointerCapture(event.pointerId);
+  announceStatus(`Domino ${selected.id.replace("domino-", "")} selected.`);
   game.invalidPlacement = false;
   if (game.tutorialStep === 0) {
     game.tutorialStep = 1;
@@ -1582,10 +1607,17 @@ canvas.addEventListener("pointerup", (event) => {
       game.dominoCount = game.dominoes.filter(
         (domino) => domino.placed,
       ).length;
+      announceStatus(
+        `Domino placed. ${game.dominoCount} of ${game.dominoLimit} used.`,
+      );
       if (game.tutorialStep <= 2) {
         game.tutorialStep = 3;
       }
     } else {
+      announceStatus(
+        getPlacementError(point.x, point.y, game.draggingDomino.id) ??
+          "Invalid domino placement.",
+      );
       cancelDominoDrag();
     }
     game.draggingDomino = null;
@@ -1606,12 +1638,19 @@ canvas.addEventListener("pointerup", (event) => {
   }
 });
 
-canvas.addEventListener("pointercancel", cancelDominoDrag);
+canvas.addEventListener("pointercancel", () => {
+  const wasDragging = Boolean(game.draggingDomino);
+  cancelDominoDrag();
+  if (wasDragging) {
+    announceStatus("Domino placement canceled.");
+  }
+});
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && game.state === "playing") {
     cancelDominoDrag();
     game.state = "paused";
+    announceStatus("Game paused because the page became inactive.");
   }
 });
 
@@ -1656,6 +1695,12 @@ window.addEventListener("keydown", (event) => {
   if (key === "tab" && !game.chainActive &&
       cyclePlacedDomino(event.shiftKey ? -1 : 1)) {
     event.preventDefault();
+    const selectedDomino = game.dominoes.find(
+      (domino) => domino.id === game.selectedDominoId,
+    );
+    announceStatus(
+      `Domino ${selectedDomino.id.replace("domino-", "")} selected.`,
+    );
     return;
   }
 
@@ -1669,6 +1714,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
     if (selected.placed) {
       activateDomino(selected);
+      announceStatus("Chain reaction started.");
       if (game.tutorialStep === 3) {
         game.tutorialStep = 4;
       }
@@ -1690,6 +1736,7 @@ window.addEventListener("keydown", (event) => {
       );
       game.dragPreview.valid = game.dragPreview.error === null;
     }
+    announceStatus("Selected domino rotated.");
   }
 
   if (event.key === "Delete" || event.key === "Backspace") {
@@ -1702,6 +1749,7 @@ window.addEventListener("keydown", (event) => {
     game.dominoCount = game.dominoes.filter(
       (domino) => domino.placed,
     ).length;
+    announceStatus("Domino returned to the rack.");
   }
 });
 
