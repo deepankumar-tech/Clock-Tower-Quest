@@ -1420,9 +1420,9 @@ canvas.addEventListener("pointerup", (event) => {
       game.draggingDomino.x = point.x;
       game.draggingDomino.y = point.y;
       game.draggingDomino.placed = true;
-      game.draggingDomino.setState("inactive");
+      game.draggingDomino.setState("selected");
       playTone(180, 0.07);
-      game.selectedDominoId = null;
+      game.selectedDominoId = game.draggingDomino.id;
       game.dominoCount = game.dominoes.filter(
         (domino) => domino.placed,
       ).length;
@@ -1430,9 +1430,7 @@ canvas.addEventListener("pointerup", (event) => {
         game.tutorialStep = 3;
       }
     } else {
-      game.draggingDomino.setState("inactive");
-      game.dragPreview = null;
-      game.selectedDominoId = null;
+      cancelDominoDrag();
     }
     game.draggingDomino = null;
     game.dragSnapshot = null;
