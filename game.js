@@ -943,7 +943,11 @@ function drawHud() {
   context.fillText("CURRENT LEVEL", 116, 134);
   context.fillStyle = palette.cream;
   context.font = "700 14px 'DM Mono', monospace";
-  context.fillText(`01 · TRAINING ROOM`, 116, 156);
+  context.fillText(
+    game.level === 2 ? "02 · FROZEN REACTOR" : "01 · TRAINING ROOM",
+    116,
+    156,
+  );
 
   context.textAlign = "center";
   context.fillStyle = palette.muted;
@@ -988,6 +992,14 @@ function drawHud() {
     `CHAIN ${game.reactionSequence.length} / ${game.dominoes.filter((domino) => domino.placed).length}`,
     640,
     224,
+  );
+  context.textAlign = "left";
+  context.fillText(
+    game.level === 2
+      ? "OBJECTIVE · ACTIVATE TARGET BEFORE TIME EXPIRES"
+      : "OBJECTIVE · CONNECT THE DOMINOES TO THE TARGET",
+    116,
+    250,
   );
 
   if (game.level === 2) {

@@ -140,3 +140,9 @@ through platform geometry to the target.
 Level 2 is now presented as “FROZEN REACTOR” and transitions from Level 1 with
 the existing controls, domino physics, chain system, target objective,
 dynamic geometry, moving hazards, countdown, retry, and completion states.
+
+## Phase 20 — Advanced gameplay HUD
+
+The HUD now distinguishes both levels, reports selected domino status, chain
+progress, target status, attempts, score-compatible objective text, pause
+state, and Level 2 countdown warnings without covering puzzle interactions.
