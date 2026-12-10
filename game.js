@@ -442,6 +442,15 @@ function isValidRoomPosition(x, y, excludedId = null) {
       return false;
     }
   }
+
+  const obstacles = [
+    { x: 718, y: 384, width: 154, height: 151 },
+    ...(game.level === 2 ? game.movingObstacles : []),
+  ];
+  if (obstacles.some((obstacle) => boundsOverlap(bounds, obstacle, 1))) {
+    return false;
+  }
+
   return true;
 }
 
