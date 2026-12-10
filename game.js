@@ -1348,6 +1348,7 @@ canvas.addEventListener("pointerdown", (event) => {
   selected.setState("selected");
   game.selectedDominoId = selected.id;
   game.draggingDomino = selected;
+  canvas.setPointerCapture(event.pointerId);
   game.invalidPlacement = false;
   if (game.tutorialStep === 0) {
     game.tutorialStep = 1;
