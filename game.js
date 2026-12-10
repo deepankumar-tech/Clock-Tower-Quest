@@ -411,7 +411,7 @@ function drawDominoRack() {
   });
 }
 
-function isValidRoomPosition(x, y, excludedId = null) {
+function getPlacementError(x, y, excludedId = null) {
   const draggedDomino = game.draggingDomino ??
     game.dominoes.find((domino) => domino.id === excludedId);
   const bounds = draggedDomino
@@ -425,13 +425,13 @@ function isValidRoomPosition(x, y, excludedId = null) {
       bounds.y + bounds.height <= room.floorTop
     )
   ) {
-    return false;
+    return "OUTSIDE PLAYABLE ROOM";
   }
 
   if (!game.draggingDomino?.placed &&
       game.dominoCount >= game.dominoLimit &&
       excludedId === null) {
-    return false;
+    return "DOMINO LIMIT REACHED";
   }
 
   for (const domino of game.dominoes) {
@@ -439,7 +439,7 @@ function isValidRoomPosition(x, y, excludedId = null) {
       continue;
     }
     if (boundsOverlap(bounds, domino.getCollisionBounds(), 1)) {
-      return false;
+      return "OVERLAPS ANOTHER DOMINO";
     }
   }
 
@@ -448,10 +448,14 @@ function isValidRoomPosition(x, y, excludedId = null) {
     ...(game.level === 2 ? game.movingObstacles : []),
   ];
   if (obstacles.some((obstacle) => boundsOverlap(bounds, obstacle, 1))) {
-    return false;
+    return "BLOCKED BY AN OBSTACLE";
   }
 
-  return true;
+  return null;
+}
+
+function isValidRoomPosition(x, y, excludedId = null) {
+  return getPlacementError(x, y, excludedId) === null;
 }
 
 function boundsOverlap(first, second, padding = 0) {
@@ -767,7 +771,7 @@ function drawPlacementPreview() {
   context.font = "700 10px 'DM Mono', monospace";
   context.textAlign = "center";
   context.fillText(
-    preview.valid ? "VALID POSITION" : "OUTSIDE PLAYABLE ROOM",
+    preview.valid ? "VALID POSITION" : preview.error,
     preview.x,
     preview.y - 24,
   );
@@ -1395,6 +1399,7 @@ canvas.addEventListener("pointerdown", (event) => {
     y: point.y,
     rotation: selected.rotation,
     valid: isValidRoomPosition(point.x, point.y, selected.id),
+    error: getPlacementError(point.x, point.y, selected.id),
   };
 });
 
@@ -1408,6 +1413,11 @@ canvas.addEventListener("pointermove", (event) => {
     y: point.y,
     rotation: game.draggingDomino.rotation,
     valid: isValidRoomPosition(
+      point.x,
+      point.y,
+      game.draggingDomino.id,
+    ),
+    error: getPlacementError(
       point.x,
       point.y,
       game.draggingDomino.id,
@@ -1500,11 +1510,12 @@ window.addEventListener("keydown", (event) => {
     }
     if (game.dragPreview) {
       game.dragPreview.rotation = selected.rotation;
-      game.dragPreview.valid = isValidRoomPosition(
+      game.dragPreview.error = getPlacementError(
         game.dragPreview.x,
         game.dragPreview.y,
         selected.id,
       );
+      game.dragPreview.valid = game.dragPreview.error === null;
     }
   }
 
