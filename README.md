@@ -22,3 +22,10 @@ Then visit `http://localhost:8000`.
 - `assets/` — visual assets
 - `audio/` — sound effects and music
 - `scripts/` — reusable gameplay modules
+
+## Phase 2 — Canvas environment
+
+The first playable room is configured as a fixed 1280×720 puzzle scene. It
+includes a responsive HTML5 Canvas, wall and floor boundaries, a visible
+starting area, a target device, and mechanical background details. The custom
+animation loop uses delta time and redraws consistently across screen sizes.
