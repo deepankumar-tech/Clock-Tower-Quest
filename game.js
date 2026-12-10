@@ -29,6 +29,9 @@ const game = {
   dragPreview: null,
   invalidPlacement: false,
   collisionContacts: new Set(),
+  reactionSequence: [],
+  activatedDominoIds: new Set(),
+  chainActive: false,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -462,6 +465,43 @@ function updateDominoPhysics(deltaTime) {
       domino.fallVelocity = 0;
       domino.setState("activated");
       domino.rotation = domino.restAngle;
+      activateNeighborDominoes(domino);
+    }
+  }
+}
+
+function activateDomino(domino) {
+  if (!domino?.placed || game.activatedDominoIds.has(domino.id)) {
+    return;
+  }
+  game.activatedDominoIds.add(domino.id);
+  game.reactionSequence.push(domino.id);
+  domino.fallAngle = domino.rotation;
+  domino.fallVelocity = 0;
+  domino.setState("falling");
+  game.chainActive = true;
+}
+
+function activateNeighborDominoes(domino) {
+  const connected = game.dominoes
+    .filter((candidate) =>
+      candidate.placed &&
+      candidate.id !== domino.id &&
+      !game.activatedDominoIds.has(candidate.id),
+    )
+    .sort((first, second) =>
+      Math.hypot(first.x - domino.x, first.y - domino.y) -
+      Math.hypot(second.x - domino.x, second.y - domino.y),
+    );
+
+  for (const neighbor of connected) {
+    const distance = Math.hypot(
+      neighbor.x - domino.x,
+      neighbor.y - domino.y,
+    );
+    if (distance <= 118) {
+      activateDomino(neighbor);
+      break;
     }
   }
 }
@@ -806,6 +846,9 @@ function startLevel() {
     domino.fallVelocity = 0;
     domino.setState("inactive");
   }
+  game.reactionSequence = [];
+  game.activatedDominoIds = new Set();
+  game.chainActive = false;
   canvas.focus();
 }
 
@@ -821,6 +864,9 @@ function restartLevel() {
     domino.fallVelocity = 0;
     domino.setState("inactive");
   }
+  game.reactionSequence = [];
+  game.activatedDominoIds = new Set();
+  game.chainActive = false;
   canvas.focus();
 }
 
@@ -991,9 +1037,7 @@ window.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() === "f" ||
       event.code === "Space") {
     if (selected.placed) {
-      selected.fallAngle = selected.rotation;
-      selected.fallVelocity = 0;
-      selected.setState("falling");
+      activateDomino(selected);
     }
   }
 

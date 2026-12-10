@@ -70,3 +70,9 @@ with rendered domino sprites.
 Dominoes now support smooth gravity-inspired falling with base-pivot timing,
 delta-time updates, stable 90-degree resting, and reset behavior. Falling,
 resting, and activated states share the same collision-aware Domino model.
+
+## Phase 9 — Chain reaction system
+
+The selected starting domino can now activate the reaction with F or Space.
+Activation propagates through nearby placed dominoes, each domino enters the
+sequence only once, and reset clears all reaction state and prevents loops.
