@@ -331,6 +331,19 @@ function drawRoomDetails() {
   for (let x = 384; x < 900; x += 64) {
     context.fillRect(x, 176, 34, 21);
   }
+
+  context.fillStyle = "#304648";
+  roundedRect(context, 718, 384, 154, 151, 8);
+  context.fill();
+  context.strokeStyle = "rgba(169, 186, 176, 0.24)";
+  context.lineWidth = 2;
+  context.stroke();
+  context.fillStyle = palette.amberDark;
+  context.fillRect(735, 401, 120, 5);
+  context.fillStyle = palette.muted;
+  context.font = "9px 'DM Mono', monospace";
+  context.textAlign = "center";
+  context.fillText("LOW-HAZARD CONSOLE", 795, 442);
 }
 
 function drawEnvironmentLabels() {

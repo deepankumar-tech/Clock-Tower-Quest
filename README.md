@@ -82,3 +82,10 @@ sequence only once, and reset clears all reaction state and prevents loops.
 The target remains in standby until an activated chain reaction reaches it.
 Target activation applies a pulsing glow, updates the HUD to ACTIVE, and
 triggers the Level Complete screen once without repeating the event.
+
+## Phase 11 — Beginner Level 1 room
+
+Level 1 now uses the static “DOMINO TRAINING ROOM” environment with a clear
+rack, low-hazard console obstacle, starting area, target device, and spacious
+beginner route. All room boundaries and visual labels remain visible at
+different responsive Canvas sizes.
