@@ -26,6 +26,7 @@ const game = {
   },
   dominoes: [],
   selectedDominoId: null,
+  focusedButtonId: null,
   draggingDomino: null,
   dragSnapshot: null,
   dragPreview: null,
@@ -894,6 +895,19 @@ function drawButton(button) {
   context.font = "700 13px 'DM Mono', monospace";
   context.textAlign = "center";
   context.fillText(button.label, button.x + button.width / 2, button.y + 28);
+  if (button.id === game.focusedButtonId) {
+    context.strokeStyle = palette.cyan;
+    context.lineWidth = 3;
+    roundedRect(
+      context,
+      button.x - 3,
+      button.y - 3,
+      button.width + 6,
+      button.height + 6,
+      9,
+    );
+    context.stroke();
+  }
 }
 
 function drawMainMenu() {
@@ -1437,6 +1451,18 @@ function handleAction(id) {
   }
 }
 
+function moveButtonFocus(direction) {
+  if (buttons.length === 0) {
+    return;
+  }
+  const currentIndex = buttons.findIndex(
+    (button) => button.id === game.focusedButtonId,
+  );
+  const nextIndex =
+    (currentIndex + direction + buttons.length) % buttons.length;
+  game.focusedButtonId = buttons[nextIndex].id;
+}
+
 canvas.addEventListener("pointerdown", (event) => {
   if (game.state !== "playing") {
     return;
@@ -1575,6 +1601,29 @@ window.addEventListener("keydown", (event) => {
       game.state = "paused";
     } else if (game.state === "paused") {
       game.state = "playing";
+    }
+  }
+
+  if (game.state !== "playing" && buttons.length > 0) {
+    if (key === "arrowdown" || key === "arrowright") {
+      event.preventDefault();
+      moveButtonFocus(1);
+      return;
+    }
+    if (key === "arrowup" || key === "arrowleft") {
+      event.preventDefault();
+      moveButtonFocus(-1);
+      return;
+    }
+    if (key === "enter" || event.code === "Space") {
+      const focusedButton = buttons.find(
+        (button) => button.id === game.focusedButtonId,
+      );
+      if (focusedButton) {
+        event.preventDefault();
+        handleAction(focusedButton.id);
+        return;
+      }
     }
   }
 
