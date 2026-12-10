@@ -445,9 +445,7 @@ function getPlacementError(x, y, excludedId = null) {
     return "OUTSIDE PLAYABLE ROOM";
   }
 
-  if (!game.draggingDomino?.placed &&
-      game.dominoCount >= game.dominoLimit &&
-      excludedId === null) {
+  if (!draggedDomino?.placed && game.dominoCount >= game.dominoLimit) {
     return "DOMINO LIMIT REACHED";
   }
 
