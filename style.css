@@ -82,11 +82,21 @@ body {
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
 }
 
+.game-frame:focus-within {
+  outline: 3px solid #77b7b1;
+  outline-offset: 3px;
+}
+
 canvas {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
+  touch-action: none;
+}
+
+canvas:focus-visible {
+  outline: none;
 }
 
 .visually-hidden {
