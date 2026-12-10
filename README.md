@@ -104,3 +104,9 @@ options, unlocks Level 2 after target activation, and stores Level 1 completion
 plus its score in browser localStorage. Restart resets the puzzle and reaction
 state, while Continue and Level Selection preserve the Master Prompt 2-ready
 project structure.
+
+## Phase 14 — Dynamic stage geometry
+
+Level 2 now uses a reusable stage geometry state with delta-time shifting
+floor sections and changing boundary values. The renderer and collision state
+remain synchronized, while Level 1 keeps its static room.

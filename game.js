@@ -36,6 +36,16 @@ const game = {
   completionTriggered: false,
   tutorialStep: 0,
   score: 0,
+  stageGeometry: {
+    phase: 0,
+    leftBoundary: 94,
+    rightBoundary: 1186,
+    floorTop: 535,
+    shiftingSections: [
+      { x: 300, y: 500, width: 180, height: 35, baseY: 500, range: 42 },
+      { x: 560, y: 478, width: 180, height: 35, baseY: 478, range: 54 },
+    ],
+  },
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -480,6 +490,51 @@ function detectCollisions() {
   return contacts;
 }
 
+function updateStageGeometry(deltaTime) {
+  if (game.level !== 2 || game.state !== "playing") {
+    return;
+  }
+  game.stageGeometry.phase += deltaTime;
+  for (const section of game.stageGeometry.shiftingSections) {
+    section.y =
+      section.baseY +
+      Math.sin(game.stageGeometry.phase * 0.75) * section.range;
+  }
+  room.floorTop =
+    535 +
+    Math.round(Math.sin(game.stageGeometry.phase * 0.55) * 8);
+  game.stageGeometry.floorTop = room.floorTop;
+}
+
+function drawLevel2Environment() {
+  if (game.level !== 2) {
+    return;
+  }
+
+  context.fillStyle = "rgba(119, 183, 177, 0.10)";
+  context.fillRect(room.left, 92, room.right - room.left, 6);
+  context.fillStyle = palette.cyan;
+  context.font = "700 10px 'DM Mono', monospace";
+  context.textAlign = "left";
+  context.fillText("SHIFTING STAGE GEOMETRY", room.left + 12, 118);
+
+  for (const section of game.stageGeometry.shiftingSections) {
+    context.fillStyle = "#345052";
+    roundedRect(
+      context,
+      section.x,
+      section.y,
+      section.width,
+      section.height,
+      6,
+    );
+    context.fill();
+    context.strokeStyle = palette.cyan;
+    context.lineWidth = 2;
+    context.stroke();
+  }
+}
+
 function updateDominoPhysics(deltaTime) {
   for (const domino of game.dominoes) {
     if (!domino.placed || !domino.falling) {
@@ -762,7 +817,11 @@ function drawLevelSelection() {
   );
 
   addButton("level1", 500, 474, 280, 44, "SELECT LEVEL 1");
-  addButton("back", 560, 530, 160, 36, "BACK", "dark");
+  if (level2Unlocked) {
+    addButton("level2", 500, 530, 280, 44, "SELECT LEVEL 2", "dark");
+  } else {
+    addButton("back", 560, 530, 160, 36, "BACK", "dark");
+  }
   for (const button of buttons) {
     drawButton(button);
   }
@@ -912,6 +971,7 @@ function render() {
   drawStartingArea();
   drawTargetArea();
   drawEnvironmentLabels();
+  drawLevel2Environment();
 
   if (
     game.state === "playing" ||
@@ -951,6 +1011,33 @@ function render() {
 }
 
 let previousTime = 0;
+
+function startLevel2() {
+  game.state = "playing";
+  game.level = 2;
+  game.dominoCount = 0;
+  game.targetStatus = "STANDBY";
+  game.attempts += 1;
+  game.score = 0;
+  game.stageGeometry.phase = 0;
+  for (const section of game.stageGeometry.shiftingSections) {
+    section.y = section.baseY;
+  }
+  for (const domino of game.dominoes) {
+    domino.placed = false;
+    domino.rotation = 0;
+    domino.fallAngle = 0;
+    domino.fallVelocity = 0;
+    domino.setState("inactive");
+  }
+  game.reactionSequence = [];
+  game.activatedDominoIds = new Set();
+  game.chainActive = false;
+  game.targetActivated = false;
+  game.completionTriggered = false;
+  game.tutorialStep = 0;
+  canvas.focus();
+}
 
 function startLevel() {
   game.state = "playing";
@@ -1008,6 +1095,8 @@ function canvasPoint(event) {
 function handleAction(id) {
   if (id === "start" || id === "level1") {
     startLevel();
+  } else if (id === "level2") {
+    startLevel2();
   } else if (id === "levels") {
     game.previousState = "menu";
     game.state = "levels";
@@ -1215,6 +1304,7 @@ function frame(timestamp) {
     detectCollisions();
     updateDominoPhysics(deltaTime);
     updateTargetActivation();
+    updateStageGeometry(deltaTime);
   }
   render();
   window.requestAnimationFrame(frame);
