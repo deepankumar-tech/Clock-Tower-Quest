@@ -1893,8 +1893,13 @@ window.addEventListener("keydown", (event) => {
       }
     } else {
       if (!selected.placed && game.dragPreview) {
-        game.dragPreview.valid = false;
-        game.dragPreview.error = error;
+        game.dragPreview = {
+          ...game.dragPreview,
+          ...nextPosition,
+          rotation: selected.rotation,
+          valid: false,
+          error,
+        };
       }
       announceStatus(error);
     }
