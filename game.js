@@ -42,6 +42,7 @@ const game = {
   collisionContacts: new Set(),
   reactionSequence: [],
   activatedDominoIds: new Set(),
+  undoHistory: [],
   chainActive: false,
   targetActivated: false,
   completionTriggered: false,
@@ -492,6 +493,48 @@ function placeDominoAt(domino, x, y) {
   playTone(180, 0.07);
   announceStatus(`Domino placed. ${game.dominoCount} of ${game.dominoLimit} used.`);
   return true;
+}
+
+function recordUndoSnapshot(domino, snapshot) {
+  game.undoHistory.push({
+    dominoId: domino.id,
+    x: snapshot.x,
+    y: snapshot.y,
+    rotation: snapshot.rotation,
+    placed: snapshot.placed,
+  });
+  if (game.undoHistory.length > 50) {
+    game.undoHistory.shift();
+  }
+}
+
+function undoLastDominoAction() {
+  if (game.chainActive) {
+    announceStatus("Undo is unavailable after the chain starts.");
+    return;
+  }
+  const snapshot = game.undoHistory.pop();
+  if (!snapshot) {
+    announceStatus("There are no domino changes to undo.");
+    return;
+  }
+  const domino = game.dominoes.find(
+    (item) => item.id === snapshot.dominoId,
+  );
+  if (!domino) {
+    throw new Error(`Cannot restore missing domino "${snapshot.dominoId}".`);
+  }
+  domino.x = snapshot.x;
+  domino.y = snapshot.y;
+  domino.rotation = snapshot.rotation;
+  domino.placed = snapshot.placed;
+  domino.setState(snapshot.placed ? "selected" : "inactive");
+  game.selectedDominoId = snapshot.placed ? domino.id : null;
+  game.draggingDomino = null;
+  game.dragSnapshot = null;
+  game.dragPreview = null;
+  game.dominoCount = game.dominoes.filter((item) => item.placed).length;
+  announceStatus("Last domino layout change undone.");
 }
 
 function boundsOverlap(first, second, padding = 0) {
@@ -1373,6 +1416,7 @@ function resetGameplayState() {
   game.completionTriggered = false;
   game.reactionSequence = [];
   game.activatedDominoIds = new Set();
+  game.undoHistory = [];
   game.chainActive = false;
   game.draggingDomino = null;
   game.dragSnapshot = null;
@@ -1630,6 +1674,7 @@ canvas.addEventListener("pointerup", (event) => {
     );
     game.invalidPlacement = !valid;
     if (valid) {
+      recordUndoSnapshot(game.draggingDomino, game.dragSnapshot);
       placeDominoAt(game.draggingDomino, point.x, point.y);
     } else {
       announceStatus(
@@ -1710,6 +1755,12 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if ((event.ctrlKey || event.metaKey) && key === "z") {
+    event.preventDefault();
+    undoLastDominoAction();
+    return;
+  }
+
   if (key === "tab" && !game.chainActive &&
       cycleSelectedDomino(event.shiftKey ? -1 : 1)) {
     event.preventDefault();
@@ -1754,6 +1805,7 @@ window.addEventListener("keydown", (event) => {
     );
     if (error === null) {
       if (selected.placed) {
+        recordUndoSnapshot(selected, selected);
         selected.x = nextPosition.x;
         selected.y = nextPosition.y;
         announceStatus("Selected domino moved.");
@@ -1780,6 +1832,7 @@ window.addEventListener("keydown", (event) => {
   if (key === "enter" && !selected.placed && game.dragPreview) {
     event.preventDefault();
     if (game.dragPreview.valid) {
+      recordUndoSnapshot(selected, selected);
       if (placeDominoAt(selected, game.dragPreview.x, game.dragPreview.y)) {
         game.dragPreview = null;
       }
@@ -1802,6 +1855,7 @@ window.addEventListener("keydown", (event) => {
 
   if (key === "r" && !event.repeat) {
     event.preventDefault();
+    recordUndoSnapshot(selected, selected);
     selected.rotation = (selected.rotation + Math.PI / 2) % (Math.PI * 2);
     if (game.tutorialStep === 1) {
       game.tutorialStep = 2;
@@ -1820,6 +1874,7 @@ window.addEventListener("keydown", (event) => {
 
   if (event.key === "Delete" || event.key === "Backspace") {
     event.preventDefault();
+    recordUndoSnapshot(selected, selected);
     selected.placed = false;
     selected.setState("inactive");
     game.selectedDominoId = null;
