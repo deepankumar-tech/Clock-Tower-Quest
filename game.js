@@ -32,6 +32,8 @@ const game = {
   reactionSequence: [],
   activatedDominoIds: new Set(),
   chainActive: false,
+  targetActivated: false,
+  completionTriggered: false,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -272,6 +274,17 @@ function drawTargetArea() {
   const x = 1044;
   const y = 378;
 
+  if (game.targetStatus === "ACTIVE") {
+    const pulse = 0.72 + Math.sin(game.elapsed * 5) * 0.16;
+    context.save();
+    context.globalAlpha = pulse;
+    context.fillStyle = "rgba(242, 184, 75, 0.22)";
+    context.beginPath();
+    context.arc(x + 31, y + 1, 74, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
   context.fillStyle = "rgba(242, 184, 75, 0.06)";
   roundedRect(context, x - 56, y - 56, 160, 166, 12);
   context.fill();
@@ -480,6 +493,34 @@ function activateDomino(domino) {
   domino.fallVelocity = 0;
   domino.setState("falling");
   game.chainActive = true;
+}
+
+function updateTargetActivation() {
+  if (game.targetActivated || game.completionTriggered) {
+    return;
+  }
+
+  const targetX = 1075;
+  const targetY = 440;
+  const reachedTarget = game.dominoes.some(
+    (domino) =>
+      domino.placed &&
+      domino.state === "activated" &&
+      Math.hypot(domino.x - targetX, domino.y - targetY) <= 150,
+  );
+
+  if (!reachedTarget) {
+    return;
+  }
+
+  game.targetActivated = true;
+  game.targetStatus = "ACTIVE";
+  game.completionTriggered = true;
+  window.setTimeout(() => {
+    if (game.targetActivated) {
+      game.state = "complete";
+    }
+  }, 600);
 }
 
 function activateNeighborDominoes(domino) {
@@ -849,6 +890,8 @@ function startLevel() {
   game.reactionSequence = [];
   game.activatedDominoIds = new Set();
   game.chainActive = false;
+  game.targetActivated = false;
+  game.completionTriggered = false;
   canvas.focus();
 }
 
@@ -867,6 +910,8 @@ function restartLevel() {
   game.reactionSequence = [];
   game.activatedDominoIds = new Set();
   game.chainActive = false;
+  game.targetActivated = false;
+  game.completionTriggered = false;
   canvas.focus();
 }
 
@@ -1072,6 +1117,7 @@ function frame(timestamp) {
   if (game.state === "playing") {
     detectCollisions();
     updateDominoPhysics(deltaTime);
+    updateTargetActivation();
   }
   render();
   window.requestAnimationFrame(frame);

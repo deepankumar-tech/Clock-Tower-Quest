@@ -76,3 +76,9 @@ resting, and activated states share the same collision-aware Domino model.
 The selected starting domino can now activate the reaction with F or Space.
 Activation propagates through nearby placed dominoes, each domino enters the
 sequence only once, and reset clears all reaction state and prevents loops.
+
+## Phase 10 — Target activation
+
+The target remains in standby until an activated chain reaction reaches it.
+Target activation applies a pulsing glow, updates the HUD to ACTIVE, and
+triggers the Level Complete screen once without repeating the event.
