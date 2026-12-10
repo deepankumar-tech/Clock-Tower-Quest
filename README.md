@@ -110,3 +110,8 @@ project structure.
 Level 2 now uses a reusable stage geometry state with delta-time shifting
 floor sections and changing boundary values. The renderer and collision state
 remain synchronized, while Level 1 keeps its static room.
+
+## Phase 15 — Moving platforms and obstacles
+
+Level 2 now contains reusable moving platforms and obstacles with sinusoidal
+configurable paths, visible motion indicators, and continuous collision checks.

@@ -46,6 +46,12 @@ const game = {
       { x: 560, y: 478, width: 180, height: 35, baseY: 478, range: 54 },
     ],
   },
+  movingPlatforms: [
+    { x: 430, y: 330, width: 170, height: 18, baseX: 430, rangeX: 78, speed: 0.72 },
+  ],
+  movingObstacles: [
+    { x: 840, y: 330, width: 34, height: 140, baseY: 330, rangeY: 48, speed: 0.58 },
+  ],
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -470,6 +476,19 @@ function detectCollisions() {
       contacts.add(`${first.id}:target`);
     }
 
+    if (game.level === 2) {
+      for (const platform of game.movingPlatforms) {
+        if (boundsOverlap(firstWithPosition, platform, 1)) {
+          contacts.add(`${first.id}:platform`);
+        }
+      }
+      for (const obstacle of game.movingObstacles) {
+        if (boundsOverlap(firstWithPosition, obstacle, 1)) {
+          contacts.add(`${first.id}:obstacle`);
+        }
+      }
+    }
+
     for (let neighbor = index + 1; neighbor < placedDominoes.length;
       neighbor += 1) {
       const second = placedDominoes[neighbor];
@@ -499,6 +518,16 @@ function updateStageGeometry(deltaTime) {
     section.y =
       section.baseY +
       Math.sin(game.stageGeometry.phase * 0.75) * section.range;
+  }
+  for (const platform of game.movingPlatforms) {
+    platform.x =
+      platform.baseX +
+      Math.sin(game.stageGeometry.phase * platform.speed) * platform.rangeX;
+  }
+  for (const obstacle of game.movingObstacles) {
+    obstacle.y =
+      obstacle.baseY +
+      Math.sin(game.stageGeometry.phase * obstacle.speed) * obstacle.rangeY;
   }
   room.floorTop =
     535 +
@@ -532,6 +561,26 @@ function drawLevel2Environment() {
     context.strokeStyle = palette.cyan;
     context.lineWidth = 2;
     context.stroke();
+  }
+
+  for (const platform of game.movingPlatforms) {
+    context.fillStyle = "#335c5c";
+    roundedRect(context, platform.x, platform.y,
+      platform.width, platform.height, 6);
+    context.fill();
+    context.fillStyle = palette.cyan;
+    context.fillRect(platform.x + 12, platform.y + 6, 12, 3);
+  }
+
+  for (const obstacle of game.movingObstacles) {
+    context.fillStyle = "#513c38";
+    roundedRect(context, obstacle.x, obstacle.y,
+      obstacle.width, obstacle.height, 7);
+    context.fill();
+    context.strokeStyle = "#d86d62";
+    context.setLineDash([6, 6]);
+    context.stroke();
+    context.setLineDash([]);
   }
 }
 
@@ -1022,6 +1071,12 @@ function startLevel2() {
   game.stageGeometry.phase = 0;
   for (const section of game.stageGeometry.shiftingSections) {
     section.y = section.baseY;
+  }
+  for (const platform of game.movingPlatforms) {
+    platform.x = platform.baseX;
+  }
+  for (const obstacle of game.movingObstacles) {
+    obstacle.y = obstacle.baseY;
   }
   for (const domino of game.dominoes) {
     domino.placed = false;
