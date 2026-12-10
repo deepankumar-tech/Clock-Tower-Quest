@@ -12,6 +12,17 @@ const game = {
   width: DESIGN_WIDTH,
   height: DESIGN_HEIGHT,
   elapsed: 0,
+  state: "menu",
+  previousState: "menu",
+  level: 1,
+  dominoCount: 0,
+  dominoLimit: 12,
+  targetStatus: "STANDBY",
+  attempts: 0,
+  settings: {
+    sound: true,
+    reducedMotion: false,
+  },
 };
 
 const palette = {
@@ -202,6 +213,237 @@ function drawEnvironmentLabels() {
   context.fillText("BOUNDARY 01", room.right, 512);
 }
 
+const buttons = [];
+
+function clearButtons() {
+  buttons.length = 0;
+}
+
+function addButton(id, x, y, width, height, label, tone = "amber") {
+  buttons.push({ id, x, y, width, height, label, tone });
+}
+
+function drawPanel(x, y, width, height, radius = 12) {
+  context.save();
+  context.shadowColor = "rgba(0, 0, 0, 0.34)";
+  context.shadowBlur = 24;
+  context.fillStyle = "rgba(16, 24, 32, 0.94)";
+  roundedRect(context, x, y, width, height, radius);
+  context.fill();
+  context.restore();
+  context.strokeStyle = "rgba(169, 186, 176, 0.22)";
+  context.lineWidth = 2;
+  roundedRect(context, x, y, width, height, radius);
+  context.stroke();
+}
+
+function drawButton(button) {
+  const isAmber = button.tone === "amber";
+  context.fillStyle = isAmber ? palette.amber : "rgba(38, 56, 58, 0.96)";
+  roundedRect(context, button.x, button.y, button.width, button.height, 7);
+  context.fill();
+  if (!isAmber) {
+    context.strokeStyle = "rgba(169, 186, 176, 0.38)";
+    context.lineWidth = 1;
+    context.stroke();
+  }
+  context.fillStyle = isAmber ? palette.dark : palette.cream;
+  context.font = "700 13px 'DM Mono', monospace";
+  context.textAlign = "center";
+  context.fillText(button.label, button.x + button.width / 2, button.y + 28);
+}
+
+function drawMainMenu() {
+  clearButtons();
+  context.fillStyle = "rgba(10, 17, 20, 0.82)";
+  context.fillRect(0, 0, game.width, game.height);
+
+  drawPanel(430, 128, 420, 430, 14);
+  context.fillStyle = palette.amber;
+  context.font = "700 12px 'DM Mono', monospace";
+  context.textAlign = "center";
+  context.fillText("PUZZLE SYSTEM", 640, 178);
+  context.fillStyle = palette.cream;
+  context.font = "700 38px 'Space Grotesk', sans-serif";
+  context.fillText("DOMINO", 640, 226);
+  context.fillStyle = palette.amber;
+  context.fillText("REACTOR", 640, 266);
+  context.fillStyle = palette.muted;
+  context.font = "12px 'DM Mono', monospace";
+  context.fillText("ARRANGE  ·  CONNECT  ·  IGNITE", 640, 302);
+
+  addButton("start", 500, 336, 280, 44, "START GAME");
+  addButton("levels", 500, 392, 280, 44, "LEVEL SELECTION", "dark");
+  addButton("settings", 500, 448, 280, 44, "SETTINGS", "dark");
+
+  for (const button of buttons) {
+    drawButton(button);
+  }
+  context.fillStyle = palette.muted;
+  context.font = "10px 'DM Mono', monospace";
+  context.fillText("TRAINING BUILD / LV.01", 640, 526);
+}
+
+function drawLevelSelection() {
+  clearButtons();
+  context.fillStyle = "rgba(10, 17, 20, 0.88)";
+  context.fillRect(0, 0, game.width, game.height);
+  drawPanel(340, 116, 600, 460);
+
+  context.fillStyle = palette.cream;
+  context.font = "700 26px 'Space Grotesk', sans-serif";
+  context.textAlign = "center";
+  context.fillText("LEVEL SELECTION", 640, 174);
+
+  context.strokeStyle = "rgba(242, 184, 75, 0.42)";
+  context.lineWidth = 2;
+  roundedRect(context, 400, 205, 480, 112, 8);
+  context.stroke();
+  context.fillStyle = palette.amber;
+  context.font = "700 12px 'DM Mono', monospace";
+  context.fillText("01", 640, 232);
+  context.fillStyle = palette.cream;
+  context.font = "700 20px 'Space Grotesk', sans-serif";
+  context.fillText("DOMINO TRAINING ROOM", 640, 270);
+  context.fillStyle = palette.muted;
+  context.font = "11px 'DM Mono', monospace";
+  context.fillText("BEGINNER · STATIC ROOM · UNLOCKED", 640, 298);
+
+  context.fillStyle = "rgba(169, 186, 176, 0.08)";
+  roundedRect(context, 400, 337, 480, 112, 8);
+  context.fill();
+  context.fillStyle = palette.muted;
+  context.font = "700 12px 'DM Mono', monospace";
+  context.fillText("02", 640, 364);
+  context.font = "700 18px 'Space Grotesk', sans-serif";
+  context.fillText("LEVEL LOCKED", 640, 402);
+  context.font = "11px 'DM Mono', monospace";
+  context.fillText("COMPLETE LEVEL 1 TO UNLOCK", 640, 430);
+
+  addButton("level1", 500, 474, 280, 44, "SELECT LEVEL 1");
+  addButton("back", 560, 530, 160, 36, "BACK", "dark");
+  for (const button of buttons) {
+    drawButton(button);
+  }
+}
+
+function drawSettings() {
+  clearButtons();
+  context.fillStyle = "rgba(10, 17, 20, 0.88)";
+  context.fillRect(0, 0, game.width, game.height);
+  drawPanel(420, 152, 440, 390);
+
+  context.fillStyle = palette.cream;
+  context.font = "700 26px 'Space Grotesk', sans-serif";
+  context.textAlign = "center";
+  context.fillText("SETTINGS", 640, 208);
+
+  addButton("toggleSound", 500, 252, 280, 44,
+    `SOUND: ${game.settings.sound ? "ON" : "OFF"}`, "dark");
+  addButton("toggleMotion", 500, 308, 280, 44,
+    `REDUCED MOTION: ${game.settings.reducedMotion ? "ON" : "OFF"}`, "dark");
+  addButton("back", 560, 436, 160, 36, "BACK", "amber");
+  for (const button of buttons) {
+    drawButton(button);
+  }
+}
+
+function drawPauseMenu() {
+  clearButtons();
+  context.fillStyle = "rgba(10, 17, 20, 0.78)";
+  context.fillRect(0, 0, game.width, game.height);
+  drawPanel(460, 176, 360, 340);
+
+  context.fillStyle = palette.cream;
+  context.font = "700 28px 'Space Grotesk', sans-serif";
+  context.textAlign = "center";
+  context.fillText("PAUSED", 640, 234);
+  context.fillStyle = palette.muted;
+  context.font = "11px 'DM Mono', monospace";
+  context.fillText("SYSTEM HOLD ACTIVE", 640, 260);
+
+  addButton("resume", 520, 296, 240, 44, "RESUME");
+  addButton("restart", 520, 352, 240, 44, "RESTART", "dark");
+  addButton("menu", 520, 408, 240, 44, "MAIN MENU", "dark");
+  for (const button of buttons) {
+    drawButton(button);
+  }
+}
+
+function drawHud() {
+  context.fillStyle = "rgba(16, 24, 32, 0.92)";
+  context.fillRect(94, 112, 1092, 58);
+  context.strokeStyle = "rgba(169, 186, 176, 0.24)";
+  context.lineWidth = 1;
+  context.strokeRect(94, 112, 1092, 58);
+
+  context.textAlign = "left";
+  context.fillStyle = palette.muted;
+  context.font = "10px 'DM Mono', monospace";
+  context.fillText("CURRENT LEVEL", 116, 134);
+  context.fillStyle = palette.cream;
+  context.font = "700 14px 'DM Mono', monospace";
+  context.fillText(`01 · TRAINING ROOM`, 116, 156);
+
+  context.textAlign = "center";
+  context.fillStyle = palette.muted;
+  context.font = "10px 'DM Mono', monospace";
+  context.fillText("DOMINOES", 640, 134);
+  context.fillStyle = palette.amber;
+  context.font = "700 14px 'DM Mono', monospace";
+  context.fillText(`${game.dominoCount} / ${game.dominoLimit}`, 640, 156);
+
+  context.textAlign = "right";
+  context.fillStyle = palette.muted;
+  context.font = "10px 'DM Mono', monospace";
+  context.fillText("TARGET STATUS", 1164, 134);
+  context.fillStyle =
+    game.targetStatus === "ACTIVE" ? palette.amber : palette.cyan;
+  context.font = "700 14px 'DM Mono', monospace";
+  context.fillText(game.targetStatus, 1164, 156);
+
+  addButton("pauseHud", 1130, 64, 56, 28, "Ⅱ", "dark");
+  drawButton(buttons[buttons.length - 1]);
+
+  context.textAlign = "left";
+  context.fillStyle = "rgba(239, 240, 218, 0.74)";
+  context.font = "11px 'DM Mono', monospace";
+  context.fillText("SELECT · PLACE · ROTATE · IGNITE", 116, 198);
+  context.textAlign = "right";
+  context.fillText(`ATTEMPTS ${String(game.attempts).padStart(2, "0")}`, 1164, 198);
+}
+
+function drawEndScreen(type) {
+  clearButtons();
+  const isComplete = type === "complete";
+  context.fillStyle = "rgba(10, 17, 20, 0.88)";
+  context.fillRect(0, 0, game.width, game.height);
+  drawPanel(430, 176, 420, 368);
+
+  context.fillStyle = isComplete ? palette.amber : "#d86d62";
+  context.font = "700 12px 'DM Mono', monospace";
+  context.textAlign = "center";
+  context.fillText(isComplete ? "REACTOR ACTIVATED" : "CHAIN INTERRUPTED", 640, 224);
+  context.fillStyle = palette.cream;
+  context.font = "700 30px 'Space Grotesk', sans-serif";
+  context.fillText(isComplete ? "LEVEL COMPLETE" : "TRY AGAIN", 640, 268);
+  context.fillStyle = palette.muted;
+  context.font = "12px 'DM Mono', monospace";
+  context.fillText(
+    isComplete ? `ATTEMPTS · ${String(game.attempts).padStart(2, "0")}` : "REBUILD THE REACTION",
+    640,
+    300,
+  );
+
+  addButton(isComplete ? "continue" : "retry", 500, 336, 280, 44,
+    isComplete ? "CONTINUE" : "RETRY");
+  addButton("restart", 500, 392, 280, 44, "RESTART", "dark");
+  addButton("menu", 500, 448, 280, 44, "MAIN MENU", "dark");
+  for (const button of buttons) {
+    drawButton(button);
+  }
+}
+
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -226,9 +468,114 @@ function render() {
   drawStartingArea();
   drawTargetArea();
   drawEnvironmentLabels();
+
+  if (game.state === "menu") {
+    drawMainMenu();
+  } else if (game.state === "levels") {
+    drawLevelSelection();
+  } else if (game.state === "settings") {
+    drawSettings();
+  } else if (game.state === "paused") {
+    drawHud();
+    drawPauseMenu();
+  } else if (game.state === "complete") {
+    drawHud();
+    drawEndScreen("complete");
+  } else if (game.state === "gameover") {
+    drawHud();
+    drawEndScreen("gameover");
+  } else {
+    clearButtons();
+    drawHud();
+  }
 }
 
 let previousTime = 0;
+
+function startLevel() {
+  game.state = "playing";
+  game.level = 1;
+  game.dominoCount = 0;
+  game.targetStatus = "STANDBY";
+  game.attempts += 1;
+  canvas.focus();
+}
+
+function restartLevel() {
+  game.dominoCount = 0;
+  game.targetStatus = "STANDBY";
+  game.attempts += 1;
+  game.state = "playing";
+  canvas.focus();
+}
+
+function canvasPoint(event) {
+  const bounds = canvas.getBoundingClientRect();
+  return {
+    x: ((event.clientX - bounds.left) / bounds.width) * game.width,
+    y: ((event.clientY - bounds.top) / bounds.height) * game.height,
+  };
+}
+
+function handleAction(id) {
+  if (id === "start" || id === "level1") {
+    startLevel();
+  } else if (id === "levels") {
+    game.previousState = "menu";
+    game.state = "levels";
+  } else if (id === "settings") {
+    game.previousState = "menu";
+    game.state = "settings";
+  } else if (id === "back") {
+    game.state = "menu";
+  } else if (id === "toggleSound") {
+    game.settings.sound = !game.settings.sound;
+  } else if (id === "toggleMotion") {
+    game.settings.reducedMotion = !game.settings.reducedMotion;
+  } else if (id === "pauseHud") {
+    game.previousState = "playing";
+    game.state = "paused";
+  } else if (id === "resume") {
+    game.state = "playing";
+  } else if (id === "restart") {
+    restartLevel();
+  } else if (id === "retry") {
+    restartLevel();
+  } else if (id === "continue") {
+    try {
+      localStorage.setItem("dominoReactor.level2Unlocked", "true");
+    } catch {
+      // The menu remains usable when browser storage is unavailable.
+    }
+    game.state = "levels";
+  } else if (id === "menu") {
+    game.state = "menu";
+  }
+}
+
+canvas.addEventListener("pointerup", (event) => {
+  const point = canvasPoint(event);
+  const button = buttons.find(
+    (item) =>
+      point.x >= item.x &&
+      point.x <= item.x + item.width &&
+      point.y >= item.y &&
+      point.y <= item.y + item.height,
+  );
+  if (button) {
+    handleAction(button.id);
+  }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" || event.key.toLowerCase() === "p") {
+    if (game.state === "playing") {
+      game.state = "paused";
+    } else if (game.state === "paused") {
+      game.state = "playing";
+    }
+  }
+});
 
 function frame(timestamp) {
   const deltaTime = previousTime === 0 ? 0 : (timestamp - previousTime) / 1000;
