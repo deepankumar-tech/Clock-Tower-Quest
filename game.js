@@ -43,6 +43,7 @@ const game = {
   reactionSequence: [],
   activatedDominoIds: new Set(),
   undoHistory: [],
+  redoHistory: [],
   chainActive: false,
   targetActivated: false,
   completionTriggered: false,
@@ -496,6 +497,7 @@ function placeDominoAt(domino, x, y) {
 }
 
 function recordUndoSnapshot(domino, snapshot) {
+  game.redoHistory = [];
   game.undoHistory.push({
     dominoId: domino.id,
     x: snapshot.x,
@@ -524,6 +526,13 @@ function undoLastDominoAction() {
   if (!domino) {
     throw new Error(`Cannot restore missing domino "${snapshot.dominoId}".`);
   }
+  game.redoHistory.push({
+    dominoId: domino.id,
+    x: domino.x,
+    y: domino.y,
+    rotation: domino.rotation,
+    placed: domino.placed,
+  });
   domino.x = snapshot.x;
   domino.y = snapshot.y;
   domino.rotation = snapshot.rotation;
@@ -535,6 +544,42 @@ function undoLastDominoAction() {
   game.dragPreview = null;
   game.dominoCount = game.dominoes.filter((item) => item.placed).length;
   announceStatus("Last domino layout change undone.");
+}
+
+function redoLastDominoAction() {
+  if (game.chainActive) {
+    announceStatus("Redo is unavailable after the chain starts.");
+    return;
+  }
+  const snapshot = game.redoHistory.pop();
+  if (!snapshot) {
+    announceStatus("There are no domino changes to redo.");
+    return;
+  }
+  const domino = game.dominoes.find(
+    (item) => item.id === snapshot.dominoId,
+  );
+  if (!domino) {
+    throw new Error(`Cannot restore missing domino "${snapshot.dominoId}".`);
+  }
+  game.undoHistory.push({
+    dominoId: domino.id,
+    x: domino.x,
+    y: domino.y,
+    rotation: domino.rotation,
+    placed: domino.placed,
+  });
+  domino.x = snapshot.x;
+  domino.y = snapshot.y;
+  domino.rotation = snapshot.rotation;
+  domino.placed = snapshot.placed;
+  domino.setState(snapshot.placed ? "selected" : "inactive");
+  game.selectedDominoId = snapshot.placed ? domino.id : null;
+  game.draggingDomino = null;
+  game.dragSnapshot = null;
+  game.dragPreview = null;
+  game.dominoCount = game.dominoes.filter((item) => item.placed).length;
+  announceStatus("Last domino layout change restored.");
 }
 
 function boundsOverlap(first, second, padding = 0) {
@@ -1417,6 +1462,7 @@ function resetGameplayState() {
   game.reactionSequence = [];
   game.activatedDominoIds = new Set();
   game.undoHistory = [];
+  game.redoHistory = [];
   game.chainActive = false;
   game.draggingDomino = null;
   game.dragSnapshot = null;
@@ -1757,7 +1803,16 @@ window.addEventListener("keydown", (event) => {
 
   if ((event.ctrlKey || event.metaKey) && key === "z") {
     event.preventDefault();
-    undoLastDominoAction();
+    if (event.shiftKey) {
+      redoLastDominoAction();
+    } else {
+      undoLastDominoAction();
+    }
+    return;
+  }
+  if ((event.ctrlKey || event.metaKey) && key === "y") {
+    event.preventDefault();
+    redoLastDominoAction();
     return;
   }
 
