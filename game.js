@@ -1208,60 +1208,14 @@ function updateCountdown(deltaTime) {
 let previousTime = 0;
 
 function startLevel2() {
-  game.state = "playing";
-  game.level = 2;
-  game.dominoCount = 0;
-  game.targetStatus = "STANDBY";
-  game.attempts += 1;
-  game.score = 0;
-  game.countdownRemaining = game.countdownDuration;
-  game.countdownActive = true;
-  game.stageGeometry.phase = 0;
-  for (const section of game.stageGeometry.shiftingSections) {
-    section.y = section.baseY;
-  }
-  for (const platform of game.movingPlatforms) {
-    platform.x = platform.baseX;
-  }
-  for (const obstacle of game.movingObstacles) {
-    obstacle.y = obstacle.baseY;
-  }
-  for (const domino of game.dominoes) {
-    domino.placed = false;
-    domino.rotation = 0;
-    domino.fallAngle = 0;
-    domino.fallVelocity = 0;
-    domino.setState("inactive");
-  }
-  game.reactionSequence = [];
-  game.activatedDominoIds = new Set();
-  game.chainActive = false;
-  game.targetActivated = false;
-  game.completionTriggered = false;
-  game.tutorialStep = 0;
-  canvas.focus();
+  startLevel(2);
 }
 
-function startLevel() {
+function startLevel(level = 1) {
+  game.level = level;
+  resetGameplayState();
   game.state = "playing";
-  game.level = 1;
-  game.dominoCount = 0;
-  game.targetStatus = "STANDBY";
   game.attempts += 1;
-  game.score = 0;
-  for (const domino of game.dominoes) {
-    domino.placed = false;
-    domino.rotation = 0;
-    domino.fallAngle = 0;
-    domino.fallVelocity = 0;
-    domino.setState("inactive");
-  }
-  game.reactionSequence = [];
-  game.activatedDominoIds = new Set();
-  game.chainActive = false;
-  game.targetActivated = false;
-  game.completionTriggered = false;
-  game.tutorialStep = 0;
   canvas.focus();
 }
 
@@ -1277,6 +1231,12 @@ function resetGameplayState() {
   game.dragPreview = null;
   game.selectedDominoId = null;
   game.particles = [];
+  game.collisionContacts.clear();
+  game.invalidPlacement = false;
+  game.score = 0;
+  game.tutorialStep = 0;
+  game.countdownRemaining = game.countdownDuration;
+  game.countdownActive = game.level === 2;
   for (const domino of game.dominoes) {
     domino.placed = false;
     domino.rotation = 0;
@@ -1294,38 +1254,14 @@ function resetGameplayState() {
   for (const obstacle of game.movingObstacles) {
     obstacle.y = obstacle.baseY;
   }
-  if (game.level === 2) {
-    game.countdownRemaining = game.countdownDuration;
-    game.countdownActive = true;
-  } else {
-    game.countdownActive = false;
-  }
+  room.floorTop = 535;
+  game.stageGeometry.floorTop = 535;
 }
 
 function restartLevel() {
   resetGameplayState();
-  game.dominoCount = 0;
-  game.targetStatus = "STANDBY";
   game.attempts += 1;
-  game.score = 0;
-  if (game.level === 2) {
-    game.countdownRemaining = game.countdownDuration;
-    game.countdownActive = true;
-  }
   game.state = "playing";
-  for (const domino of game.dominoes) {
-    domino.placed = false;
-    domino.rotation = 0;
-    domino.fallAngle = 0;
-    domino.fallVelocity = 0;
-    domino.setState("inactive");
-  }
-  game.reactionSequence = [];
-  game.activatedDominoIds = new Set();
-  game.chainActive = false;
-  game.targetActivated = false;
-  game.completionTriggered = false;
-  game.tutorialStep = 0;
   canvas.focus();
 }
 
