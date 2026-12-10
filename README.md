@@ -57,3 +57,10 @@ Placement is limited to 12 dominoes and rejects positions that overlap existing
 dominoes or cross room boundaries. Rotation remains synchronized with the
 collision preview, repositioning is supported, and invalid placements retain
 the rack or placed state safely.
+
+## Phase 7 — Sprite collision system
+
+Custom AABB checks now run each gameplay frame for domino-to-domino contact,
+floor and wall boundaries, and target contact. Collision results are stored
+with unique domino keys, while rotated collision bounds keep checks aligned
+with rendered domino sprites.

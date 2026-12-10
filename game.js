@@ -28,6 +28,7 @@ const game = {
   draggingDomino: null,
   dragPreview: null,
   invalidPlacement: false,
+  collisionContacts: new Set(),
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -384,6 +385,68 @@ function isValidRoomPosition(x, y, excludedId = null) {
     }
   }
   return true;
+}
+
+function boundsOverlap(first, second, padding = 0) {
+  return (
+    first.x - padding < second.x + second.width &&
+    first.x + first.width + padding > second.x &&
+    first.y - padding < second.y + second.height &&
+    first.y + first.height + padding > second.y
+  );
+}
+
+function detectCollisions() {
+  const contacts = new Set();
+  const placedDominoes = game.dominoes.filter((domino) => domino.placed);
+
+  for (let index = 0; index < placedDominoes.length; index += 1) {
+    const first = placedDominoes[index];
+    const firstBounds = first.getCollisionBounds();
+    const firstWithPosition = {
+      x: firstBounds.x,
+      y: firstBounds.y,
+      width: firstBounds.width,
+      height: firstBounds.height,
+    };
+
+    if (firstBounds.y + firstBounds.height >= room.floorTop) {
+      contacts.add(`${first.id}:floor`);
+    }
+    if (firstBounds.x <= room.left) {
+      contacts.add(`${first.id}:left-wall`);
+    }
+    if (firstBounds.x + firstBounds.width >= room.right) {
+      contacts.add(`${first.id}:right-wall`);
+    }
+
+    if (
+      firstBounds.x + firstBounds.width >= 1036 &&
+      firstBounds.x <= 1116 &&
+      firstBounds.y + firstBounds.height >= 353 &&
+      firstBounds.y <= 504
+    ) {
+      contacts.add(`${first.id}:target`);
+    }
+
+    for (let neighbor = index + 1; neighbor < placedDominoes.length;
+      neighbor += 1) {
+      const second = placedDominoes[neighbor];
+      const secondBounds = second.getCollisionBounds();
+      const secondWithPosition = {
+        x: secondBounds.x,
+        y: secondBounds.y,
+        width: secondBounds.width,
+        height: secondBounds.height,
+      };
+      if (boundsOverlap(firstWithPosition, secondWithPosition, 1)) {
+        contacts.add(`${first.id}:${second.id}`);
+      }
+    }
+  }
+
+  game.collisionContacts = contacts;
+  return contacts;
 }
 
 function drawPlacementPreview() {
@@ -922,6 +985,9 @@ function frame(timestamp) {
   const deltaTime = previousTime === 0 ? 0 : (timestamp - previousTime) / 1000;
   previousTime = timestamp;
   game.elapsed += Math.min(deltaTime, 0.05);
+  if (game.state === "playing") {
+    detectCollisions();
+  }
   render();
   window.requestAnimationFrame(frame);
 }
