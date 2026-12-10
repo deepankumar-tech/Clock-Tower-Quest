@@ -642,6 +642,25 @@ function activateDomino(domino) {
   emitParticles(domino.x, domino.y, 8);
 }
 
+function readStoredValue(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (error) {
+    console.warn(`Unable to read local storage key "${key}".`, error);
+    return null;
+  }
+}
+
+function writeStoredValue(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.warn(`Unable to save local storage key "${key}".`, error);
+    return false;
+  }
+}
+
 function updateTargetActivation() {
   if (game.targetActivated || game.completionTriggered) {
     return;
@@ -670,17 +689,13 @@ function updateTargetActivation() {
     100,
     1000 - (game.attempts - 1) * 100 - game.dominoCount * 25,
   );
-  try {
-    if (game.level === 1) {
-      localStorage.setItem("dominoReactor.level1Completed", "true");
-      localStorage.setItem("dominoReactor.level2Unlocked", "true");
-      localStorage.setItem("dominoReactor.level1Score", String(game.score));
-    } else {
-      localStorage.setItem("dominoReactor.level2Completed", "true");
-      localStorage.setItem("dominoReactor.level2Score", String(game.score));
-    }
-  } catch {
-    // Persistence is optional when browser storage is unavailable.
+  if (game.level === 1) {
+    writeStoredValue("dominoReactor.level1Completed", "true");
+    writeStoredValue("dominoReactor.level2Unlocked", "true");
+    writeStoredValue("dominoReactor.level1Score", String(game.score));
+  } else {
+    writeStoredValue("dominoReactor.level2Completed", "true");
+    writeStoredValue("dominoReactor.level2Score", String(game.score));
   }
   window.setTimeout(() => {
     if (game.targetActivated) {
@@ -855,13 +870,8 @@ function drawMainMenu() {
 
 function drawLevelSelection() {
   clearButtons();
-  let level2Unlocked = false;
-  try {
-    level2Unlocked =
-      localStorage.getItem("dominoReactor.level2Unlocked") === "true";
-  } catch {
-    level2Unlocked = false;
-  }
+  const level2Unlocked =
+    readStoredValue("dominoReactor.level2Unlocked") === "true";
   context.fillStyle = "rgba(10, 17, 20, 0.88)";
   context.fillRect(0, 0, game.width, game.height);
   drawPanel(340, 116, 600, 460);
