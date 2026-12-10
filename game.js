@@ -37,6 +37,11 @@ const game = {
   completionTriggered: false,
   tutorialStep: 0,
   score: 0,
+  progress: {
+    level2Unlocked: false,
+    level1BestScore: 0,
+    level2BestScore: 0,
+  },
   stageGeometry: {
     phase: 0,
     leftBoundary: 94,
@@ -661,6 +666,28 @@ function writeStoredValue(key, value) {
   }
 }
 
+function storedScore(key) {
+  const score = Number(readStoredValue(key));
+  return Number.isSafeInteger(score) && score > 0 ? score : 0;
+}
+
+function loadProgress() {
+  game.progress.level2Unlocked =
+    readStoredValue("dominoReactor.level2Unlocked") === "true";
+  game.progress.level1BestScore = storedScore("dominoReactor.level1BestScore");
+  game.progress.level2BestScore = storedScore("dominoReactor.level2BestScore");
+}
+
+function recordBestScore(level, score) {
+  const key = `dominoReactor.level${level}BestScore`;
+  const property = `level${level}BestScore`;
+  const bestScore = Math.max(game.progress[property], score);
+  game.progress[property] = bestScore;
+  writeStoredValue(key, String(bestScore));
+}
+
+loadProgress();
+
 function updateTargetActivation() {
   if (game.targetActivated || game.completionTriggered) {
     return;
@@ -689,7 +716,9 @@ function updateTargetActivation() {
     100,
     1000 - (game.attempts - 1) * 100 - game.dominoCount * 25,
   );
+  recordBestScore(game.level, game.score);
   if (game.level === 1) {
+    game.progress.level2Unlocked = true;
     writeStoredValue("dominoReactor.level1Completed", "true");
     writeStoredValue("dominoReactor.level2Unlocked", "true");
     writeStoredValue("dominoReactor.level1Score", String(game.score));
@@ -870,8 +899,7 @@ function drawMainMenu() {
 
 function drawLevelSelection() {
   clearButtons();
-  const level2Unlocked =
-    readStoredValue("dominoReactor.level2Unlocked") === "true";
+  const level2Unlocked = game.progress.level2Unlocked;
   context.fillStyle = "rgba(10, 17, 20, 0.88)";
   context.fillRect(0, 0, game.width, game.height);
   drawPanel(340, 116, 600, 460);
@@ -893,7 +921,12 @@ function drawLevelSelection() {
   context.fillText("DOMINO TRAINING ROOM", 640, 270);
   context.fillStyle = palette.muted;
   context.font = "11px 'DM Mono', monospace";
-  context.fillText("BEGINNER · STATIC ROOM · UNLOCKED", 640, 298);
+  const bestLevel1 = game.progress.level1BestScore;
+  context.fillText(
+    `BEGINNER · BEST ${bestLevel1 ? String(bestLevel1).padStart(4, "0") : "—"}`,
+    640,
+    298,
+  );
 
   context.fillStyle = "rgba(169, 186, 176, 0.08)";
   roundedRect(context, 400, 337, 480, 112, 8);
@@ -905,7 +938,11 @@ function drawLevelSelection() {
   context.fillText(level2Unlocked ? "LEVEL 2 UNLOCKED" : "LEVEL LOCKED", 640, 402);
   context.font = "11px 'DM Mono', monospace";
   context.fillText(
-    level2Unlocked ? "READY FOR MASTER PROMPT 2" : "COMPLETE LEVEL 1 TO UNLOCK",
+    `${level2Unlocked ? "READY" : "COMPLETE LEVEL 1 TO UNLOCK"} · BEST ${
+      game.progress.level2BestScore
+        ? String(game.progress.level2BestScore).padStart(4, "0")
+        : "—"
+    }`,
     640,
     430,
   );
