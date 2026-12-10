@@ -60,16 +60,6 @@ const game = {
   audioContext: null,
 };
 
-for (let index = 0; index < 12; index += 1) {
-  game.dominoes.push(
-    new Domino(`domino-${index + 1}`, 154 + (index % 6) * 74,
-      468 + Math.floor(index / 6) * 30, {
-        state: "inactive",
-        placed: false,
-      }),
-  );
-}
-
 const palette = {
   wall: "#18282c",
   wallLine: "#31484a",
@@ -185,6 +175,16 @@ class Domino {
 
     context.restore();
   }
+}
+
+for (let index = 0; index < 12; index += 1) {
+  game.dominoes.push(
+    new Domino(`domino-${index + 1}`, 154 + (index % 6) * 74,
+      468 + Math.floor(index / 6) * 30, {
+        state: "inactive",
+        placed: false,
+      }),
+  );
 }
 
 function roundedRect(context, x, y, width, height, radius) {
