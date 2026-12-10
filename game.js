@@ -449,6 +449,23 @@ function detectCollisions() {
   return contacts;
 }
 
+function updateDominoPhysics(deltaTime) {
+  for (const domino of game.dominoes) {
+    if (!domino.placed || !domino.falling) {
+      continue;
+    }
+    domino.fallVelocity += 2.8 * Math.min(deltaTime, 0.05);
+    domino.fallAngle += domino.fallVelocity * deltaTime * 7.5;
+    if (domino.fallAngle >= Math.PI / 2) {
+      domino.fallAngle = Math.PI / 2;
+      domino.restAngle = domino.fallAngle;
+      domino.fallVelocity = 0;
+      domino.setState("activated");
+      domino.rotation = domino.restAngle;
+    }
+  }
+}
+
 function drawPlacementPreview() {
   if (!game.dragPreview) {
     return;
@@ -782,6 +799,13 @@ function startLevel() {
   game.dominoCount = 0;
   game.targetStatus = "STANDBY";
   game.attempts += 1;
+  for (const domino of game.dominoes) {
+    domino.placed = false;
+    domino.rotation = 0;
+    domino.fallAngle = 0;
+    domino.fallVelocity = 0;
+    domino.setState("inactive");
+  }
   canvas.focus();
 }
 
@@ -790,6 +814,13 @@ function restartLevel() {
   game.targetStatus = "STANDBY";
   game.attempts += 1;
   game.state = "playing";
+  for (const domino of game.dominoes) {
+    domino.placed = false;
+    domino.rotation = 0;
+    domino.fallAngle = 0;
+    domino.fallVelocity = 0;
+    domino.setState("inactive");
+  }
   canvas.focus();
 }
 
@@ -957,6 +988,15 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (event.key.toLowerCase() === "f" ||
+      event.code === "Space") {
+    if (selected.placed) {
+      selected.fallAngle = selected.rotation;
+      selected.fallVelocity = 0;
+      selected.setState("falling");
+    }
+  }
+
   if (event.key.toLowerCase() === "r") {
     selected.rotation = (selected.rotation + Math.PI / 2) % (Math.PI * 2);
     if (game.dragPreview) {
@@ -987,6 +1027,7 @@ function frame(timestamp) {
   game.elapsed += Math.min(deltaTime, 0.05);
   if (game.state === "playing") {
     detectCollisions();
+    updateDominoPhysics(deltaTime);
   }
   render();
   window.requestAnimationFrame(frame);

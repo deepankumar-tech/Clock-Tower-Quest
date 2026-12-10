@@ -64,3 +64,9 @@ Custom AABB checks now run each gameplay frame for domino-to-domino contact,
 floor and wall boundaries, and target contact. Collision results are stored
 with unique domino keys, while rotated collision bounds keep checks aligned
 with rendered domino sprites.
+
+## Phase 8 — Domino falling physics
+
+Dominoes now support smooth gravity-inspired falling with base-pivot timing,
+delta-time updates, stable 90-degree resting, and reset behavior. Falling,
+resting, and activated states share the same collision-aware Domino model.
