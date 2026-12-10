@@ -146,3 +146,9 @@ dynamic geometry, moving hazards, countdown, retry, and completion states.
 The HUD now distinguishes both levels, reports selected domino status, chain
 progress, target status, attempts, score-compatible objective text, pause
 state, and Level 2 countdown warnings without covering puzzle interactions.
+
+## Phase 21 — Audio and visual effects
+
+The game now uses lightweight Web Audio tones for placement and chain/target
+events, respects the existing mute setting, and uses a bounded particle pool
+for falling and target activation feedback.

@@ -56,6 +56,8 @@ const game = {
   countdownRemaining: 60,
   countdownActive: false,
   puzzleConfiguration: 0,
+  particles: [],
+  audioContext: null,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -622,6 +624,8 @@ function activateDomino(domino) {
   domino.fallVelocity = 0;
   domino.setState("falling");
   game.chainActive = true;
+  playTone(260 + game.reactionSequence.length * 28, 0.10);
+  emitParticles(domino.x, domino.y, 8);
 }
 
 function updateTargetActivation() {
@@ -645,6 +649,8 @@ function updateTargetActivation() {
   game.targetActivated = true;
   game.targetStatus = "ACTIVE";
   game.completionTriggered = true;
+  playTone(620, 0.28);
+  emitParticles(targetX, targetY, 32);
   game.tutorialStep = 5;
   game.score = Math.max(
     100,
@@ -1074,6 +1080,7 @@ function render() {
   drawTargetArea();
   drawEnvironmentLabels();
   drawLevel2Environment();
+  drawParticles();
 
   if (
     game.state === "playing" ||
@@ -1110,6 +1117,72 @@ function render() {
     clearButtons();
     drawHud();
   }
+}
+
+function playTone(frequency, duration = 0.08) {
+  if (!game.settings.sound) {
+    return;
+  }
+  try {
+    if (!game.audioContext) {
+      game.audioContext = new AudioContext();
+    }
+    const oscillator = game.audioContext.createOscillator();
+    const gain = game.audioContext.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.type = "sine";
+    gain.gain.setValueAtTime(0.025, game.audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      game.audioContext.currentTime + duration,
+    );
+    oscillator.connect(gain);
+    gain.connect(game.audioContext.destination);
+    oscillator.start();
+    oscillator.stop(game.audioContext.currentTime + duration);
+  } catch {
+    // Browser autoplay restrictions can safely disable one-off tones.
+  }
+}
+
+function emitParticles(x, y, count = 10) {
+  for (let index = 0; index < count; index += 1) {
+    game.particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 90,
+      vy: -30 - Math.random() * 80,
+      life: 0.7,
+      size: 2 + Math.random() * 3,
+    });
+  }
+  if (game.particles.length > 80) {
+    game.particles.splice(0, game.particles.length - 80);
+  }
+}
+
+function updateParticles(deltaTime) {
+  for (const particle of game.particles) {
+    particle.life -= deltaTime;
+    particle.x += particle.vx * deltaTime;
+    particle.y += particle.vy * deltaTime;
+    particle.vy += 120 * deltaTime;
+  }
+  game.particles = game.particles.filter((particle) => particle.life > 0);
+}
+
+function drawParticles() {
+  for (const particle of game.particles) {
+    context.globalAlpha = Math.min(1, particle.life * 2);
+    context.fillStyle = palette.amber;
+    context.fillRect(
+      particle.x,
+      particle.y,
+      particle.size,
+      particle.size,
+    );
+  }
+  context.globalAlpha = 1;
 }
 
 function updateCountdown(deltaTime) {
@@ -1345,6 +1418,7 @@ canvas.addEventListener("pointerup", (event) => {
       game.draggingDomino.y = point.y;
       game.draggingDomino.placed = true;
       game.draggingDomino.setState("inactive");
+      playTone(180, 0.07);
       game.selectedDominoId = null;
       game.dominoCount = game.dominoes.filter(
         (domino) => domino.placed,
@@ -1434,6 +1508,7 @@ function frame(timestamp) {
   const deltaTime = previousTime === 0 ? 0 : (timestamp - previousTime) / 1000;
   previousTime = timestamp;
   game.elapsed += Math.min(deltaTime, 0.05);
+  updateParticles(deltaTime);
   if (game.state === "playing") {
     detectCollisions();
     updateDominoPhysics(deltaTime);
