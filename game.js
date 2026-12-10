@@ -1632,7 +1632,7 @@ function cycleSelectedDomino(direction) {
 }
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (game.state !== "playing") {
+  if (game.state !== "playing" || game.chainActive) {
     return;
   }
 
@@ -1820,6 +1820,19 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (
+    game.chainActive &&
+    (
+      ["tab", "arrowup", "arrowdown", "arrowleft", "arrowright",
+        "enter", "r", "f", "delete", "backspace"].includes(key) ||
+      event.code === "Space"
+    )
+  ) {
+    event.preventDefault();
+    announceStatus("Domino layout is locked while the chain is running.");
+    return;
+  }
+
   if (key === "tab" && !game.chainActive &&
       cycleSelectedDomino(event.shiftKey ? -1 : 1)) {
     event.preventDefault();
@@ -1904,6 +1917,9 @@ window.addEventListener("keydown", (event) => {
   if (key === "f" || event.code === "Space") {
     event.preventDefault();
     if (selected.placed) {
+      if (game.draggingDomino) {
+        cancelDominoDrag();
+      }
       activateDomino(selected);
       announceStatus("Chain reaction started.");
       if (game.tutorialStep === 3) {
