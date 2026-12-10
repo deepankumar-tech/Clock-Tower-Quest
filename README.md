@@ -158,3 +158,53 @@ for falling and target activation feedback.
 Recovery now centrally resets domino state, reactions, target state, particles,
 moving geometry, platforms, obstacles, timers, and drag state. Restart logic
 uses bounded effects and avoids stale state continuing into a replay.
+
+## Final integration
+
+Domino Reactor is a lightweight, single-screen HTML5 Canvas chain-reaction
+puzzle game with Level 1: Domino Training Room and Level 2: Frozen Reactor.
+
+### Controls
+
+- Mouse or pointer: select, drag, place, and reposition dominoes.
+- `R`: rotate a selected domino.
+- `F` or `Space`: activate the chain reaction.
+- `Delete` or `Backspace`: return a placed domino to the rack.
+- `P` or `Escape`: pause or resume.
+
+### Features
+
+- Main menu, level selection, settings, pause, restart, retry, and completion UI.
+- Reusable domino objects with selection, placement, falling, and activation states.
+- Rotation-aware collision checks for dominoes, floor, walls, target, and Level 2 hazards.
+- Delta-time falling physics and duplicate-safe chain reaction sequencing.
+- Level 1 tutorial, score, attempts, replay, and Level 2 unlock persistence.
+- Level 2 shifting stage sections, moving platforms, moving obstacles, countdown, and timeout recovery.
+- Lightweight Web Audio tones and bounded visual particles with mute support.
+- Responsive 1280×720 Canvas rendering and browser localStorage progression.
+
+### Run
+
+Open `index.html` directly or serve the project with a local static server:
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+### Project structure
+
+- `index.html` — Canvas host and accessible page shell.
+- `style.css` — responsive layout and visual theme.
+- `game.js` — rendering, controls, physics, puzzle state, timer, effects, and Level 1/2 systems.
+- `assets/` — visual assets.
+- `audio/` — optional audio assets.
+- `scripts/` — reusable modules and future gameplay extensions.
+
+### Known limitations
+
+- This Windows environment does not expose `node` or `python`, so automated
+  JavaScript syntax and local HTTP/browser automation could not run here.
+- Git diff validation and remote push verification are available; external
+  visual automation was not available during final integration.
