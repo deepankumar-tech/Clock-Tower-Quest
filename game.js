@@ -1772,9 +1772,12 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" || key === "p") {
     event.preventDefault();
     if (game.state === "playing") {
+      cancelDominoDrag();
       game.state = "paused";
+      announceStatus("Game paused.");
     } else if (game.state === "paused") {
       game.state = "playing";
+      announceStatus("Game resumed.");
     }
   }
 
