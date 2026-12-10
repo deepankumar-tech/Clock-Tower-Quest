@@ -1560,6 +1560,13 @@ canvas.addEventListener("pointerup", (event) => {
 
 canvas.addEventListener("pointercancel", cancelDominoDrag);
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && game.state === "playing") {
+    cancelDominoDrag();
+    game.state = "paused";
+  }
+});
+
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (event.key === "Escape" || key === "p") {
