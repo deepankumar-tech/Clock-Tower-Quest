@@ -1453,7 +1453,9 @@ canvas.addEventListener("pointerup", (event) => {
 canvas.addEventListener("pointercancel", cancelDominoDrag);
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" || event.key.toLowerCase() === "p") {
+  const key = event.key.toLowerCase();
+  if (event.key === "Escape" || key === "p") {
+    event.preventDefault();
     if (game.state === "playing") {
       game.state = "paused";
     } else if (game.state === "paused") {
@@ -1471,8 +1473,8 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.key.toLowerCase() === "f" ||
-      event.code === "Space") {
+  if (key === "f" || event.code === "Space") {
+    event.preventDefault();
     if (selected.placed) {
       activateDomino(selected);
       if (game.tutorialStep === 3) {
@@ -1481,7 +1483,8 @@ window.addEventListener("keydown", (event) => {
     }
   }
 
-  if (event.key.toLowerCase() === "r") {
+  if (key === "r" && !event.repeat) {
+    event.preventDefault();
     selected.rotation = (selected.rotation + Math.PI / 2) % (Math.PI * 2);
     if (game.tutorialStep === 1) {
       game.tutorialStep = 2;
@@ -1497,6 +1500,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (event.key === "Delete" || event.key === "Backspace") {
+    event.preventDefault();
     selected.placed = false;
     selected.setState("inactive");
     game.selectedDominoId = null;
