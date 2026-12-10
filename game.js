@@ -23,7 +23,18 @@ const game = {
     sound: true,
     reducedMotion: false,
   },
+  dominoes: [],
 };
+
+for (let index = 0; index < 12; index += 1) {
+  game.dominoes.push(
+    new Domino(`domino-${index + 1}`, 154 + (index % 6) * 74,
+      468 + Math.floor(index / 6) * 30, {
+        state: "inactive",
+        placed: false,
+      }),
+  );
+}
 
 const palette = {
   wall: "#18282c",
@@ -43,6 +54,104 @@ const room = {
   right: 1186,
   floorTop: 535,
 };
+
+class Domino {
+  constructor(id, x, y, options = {}) {
+    this.id = id;
+    this.x = x;
+    this.y = y;
+    this.width = options.width ?? 68;
+    this.height = options.height ?? 18;
+    this.rotation = options.rotation ?? 0;
+    this.state = options.state ?? "inactive";
+    this.placed = options.placed ?? false;
+    this.selected = false;
+    this.falling = false;
+    this.activated = false;
+    this.fallAngle = this.rotation;
+    this.restAngle = this.rotation;
+    this.fallVelocity = 0;
+  }
+
+  setState(state) {
+    this.state = state;
+    this.selected = state === "selected";
+    this.falling = state === "falling";
+    this.activated = state === "activated";
+  }
+
+  getCollisionBounds() {
+    const halfWidth = this.width / 2;
+    const halfHeight = this.height / 2;
+    const angle = Math.atan2(
+      this.height * Math.sin(this.rotation),
+      this.width * Math.cos(this.rotation),
+    );
+    const rotatedWidth =
+      Math.abs(this.width * Math.cos(this.rotation)) +
+      Math.abs(this.height * Math.sin(this.rotation));
+    const rotatedHeight =
+      Math.abs(this.width * Math.sin(this.rotation)) +
+      Math.abs(this.height * Math.cos(this.rotation));
+    return {
+      x: this.x - rotatedWidth / 2,
+      y: this.y - rotatedHeight / 2,
+      width: rotatedWidth,
+      height: rotatedHeight,
+      angle,
+    };
+  }
+
+  containsPoint(x, y) {
+    const bounds = this.getCollisionBounds();
+    return (
+      x >= bounds.x &&
+      x <= bounds.x + bounds.width &&
+      y >= bounds.y &&
+      y <= bounds.y + bounds.height
+    );
+  }
+
+  render(context) {
+    context.save();
+    context.translate(this.x, this.y);
+    context.rotate(this.rotation);
+
+    if (this.selected) {
+      context.shadowColor = "rgba(119, 183, 177, 0.9)";
+      context.shadowBlur = 18;
+    } else if (this.activated) {
+      context.shadowColor = "rgba(242, 184, 75, 0.95)";
+      context.shadowBlur = 16;
+    }
+
+    if (this.state === "falling") {
+      context.rotate(this.fallAngle - this.rotation);
+    }
+
+    context.fillStyle =
+      this.state === "activated"
+        ? palette.amber
+        : this.state === "selected"
+          ? palette.cyan
+          : this.state === "falling"
+            ? "#d8cfae"
+            : palette.cream;
+    roundedRect(context, -this.width / 2, -this.height / 2,
+      this.width, this.height, 5);
+    context.fill();
+
+    context.fillStyle =
+      this.state === "activated" ? palette.dark : palette.amberDark;
+    context.fillRect(-this.width / 2, -this.height / 2, 5, this.height);
+    context.beginPath();
+    context.arc(-10, 0, 3, 0, Math.PI * 2);
+    context.arc(12, 0, 3, 0, Math.PI * 2);
+    context.fill();
+
+    context.restore();
+  }
+}
 
 function roundedRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -211,6 +320,34 @@ function drawEnvironmentLabels() {
 
   context.textAlign = "right";
   context.fillText("BOUNDARY 01", room.right, 512);
+}
+
+function drawDominoRack() {
+  const rackDominoes = game.dominoes.filter((domino) => !domino.placed);
+  if (rackDominoes.length === 0) {
+    return;
+  }
+
+  context.fillStyle = "rgba(119, 183, 177, 0.06)";
+  roundedRect(context, 132, 438, 470, 74, 8);
+  context.fill();
+  context.strokeStyle = "rgba(119, 183, 177, 0.22)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.fillStyle = palette.muted;
+  context.font = "9px 'DM Mono', monospace";
+  context.textAlign = "left";
+  context.fillText("DOMINO RACK", 154, 454);
+
+  rackDominoes.forEach((domino, index) => {
+    const originalX = domino.x;
+    const originalY = domino.y;
+    domino.x = 154 + (index % 7) * 58;
+    domino.y = 478 + Math.floor(index / 7) * 26;
+    domino.render(context);
+    domino.x = originalX;
+    domino.y = originalY;
+  });
 }
 
 const buttons = [];
@@ -468,6 +605,15 @@ function render() {
   drawStartingArea();
   drawTargetArea();
   drawEnvironmentLabels();
+
+  if (
+    game.state === "playing" ||
+    game.state === "paused" ||
+    game.state === "complete" ||
+    game.state === "gameover"
+  ) {
+    drawDominoRack();
+  }
 
   if (game.state === "menu") {
     drawMainMenu();

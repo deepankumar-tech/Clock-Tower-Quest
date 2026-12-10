@@ -36,3 +36,10 @@ The interface now provides a main menu, level selection, settings toggles,
 pause and resume controls, restart and menu actions, a live gameplay HUD, and
 completion/game-over screen layouts. Canvas controls are mapped from responsive
 screen coordinates, and Pause/Escape keyboard handling is supported.
+
+## Phase 4 — Domino sprite system
+
+Reusable `Domino` objects now support position, dimensions, rotation, unique
+IDs, placement state, selection state, falling state, activation state, and
+rotation-aware collision boundaries. The rack and sprite renderer provide
+distinct inactive, selected, falling, and activated appearances.
