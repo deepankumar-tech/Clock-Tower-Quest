@@ -307,7 +307,9 @@ function drawTargetArea() {
   const y = 378;
 
   if (game.targetStatus === "ACTIVE") {
-    const pulse = 0.72 + Math.sin(game.elapsed * 5) * 0.16;
+    const pulse = game.settings.reducedMotion
+      ? 0.72
+      : 0.72 + Math.sin(game.elapsed * 5) * 0.16;
     context.save();
     context.globalAlpha = pulse;
     context.fillStyle = "rgba(242, 184, 75, 0.22)";
@@ -540,6 +542,21 @@ function detectCollisions() {
 
 function updateStageGeometry(deltaTime) {
   if (game.level !== 2 || game.state !== "playing") {
+    return;
+  }
+  if (game.settings.reducedMotion) {
+    game.stageGeometry.phase = 0;
+    for (const section of game.stageGeometry.shiftingSections) {
+      section.y = section.baseY;
+    }
+    for (const platform of game.movingPlatforms) {
+      platform.x = platform.baseX;
+    }
+    for (const obstacle of game.movingObstacles) {
+      obstacle.y = obstacle.baseY;
+    }
+    room.floorTop = 535;
+    game.stageGeometry.floorTop = 535;
     return;
   }
   game.stageGeometry.phase += deltaTime;
@@ -1224,6 +1241,9 @@ function playTone(frequency, duration = 0.08) {
 }
 
 function emitParticles(x, y, count = 10) {
+  if (game.settings.reducedMotion) {
+    return;
+  }
   for (let index = 0; index < count; index += 1) {
     game.particles.push({
       x,
@@ -1240,6 +1260,10 @@ function emitParticles(x, y, count = 10) {
 }
 
 function updateParticles(deltaTime) {
+  if (game.settings.reducedMotion) {
+    game.particles = [];
+    return;
+  }
   for (const particle of game.particles) {
     particle.life -= deltaTime;
     particle.x += particle.vx * deltaTime;
