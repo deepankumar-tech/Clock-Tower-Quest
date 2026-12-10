@@ -43,3 +43,10 @@ Reusable `Domino` objects now support position, dimensions, rotation, unique
 IDs, placement state, selection state, falling state, activation state, and
 rotation-aware collision boundaries. The rack and sprite renderer provide
 distinct inactive, selected, falling, and activated appearances.
+
+## Phase 5 — Player controls
+
+The Canvas now supports mouse selection and dragging, rack and placed-domino
+selection, responsive placement previews, invalid-position feedback, R-key
+rotation, and Delete/Backspace repositioning. Placements remain constrained
+to the visible playable room.

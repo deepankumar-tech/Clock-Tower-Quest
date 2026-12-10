@@ -24,6 +24,10 @@ const game = {
     reducedMotion: false,
   },
   dominoes: [],
+  selectedDominoId: null,
+  draggingDomino: null,
+  dragPreview: null,
+  invalidPlacement: false,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -350,6 +354,48 @@ function drawDominoRack() {
   });
 }
 
+function isValidRoomPosition(x, y) {
+  return (
+    x - 34 >= room.left &&
+    x + 34 <= room.right &&
+    y - 9 >= 180 &&
+    y + 9 <= room.floorTop
+  );
+}
+
+function drawPlacementPreview() {
+  if (!game.dragPreview) {
+    return;
+  }
+
+  const preview = game.dragPreview;
+  context.save();
+  context.translate(preview.x, preview.y);
+  context.rotate(preview.rotation);
+  context.fillStyle = preview.valid
+    ? "rgba(119, 183, 177, 0.68)"
+    : "rgba(216, 109, 98, 0.72)";
+  context.strokeStyle = preview.valid
+    ? "rgba(119, 183, 177, 1)"
+    : "rgba(216, 109, 98, 1)";
+  context.lineWidth = 2;
+  context.setLineDash([7, 5]);
+  roundedRect(context, -34, -9, 68, 18, 5);
+  context.fill();
+  context.stroke();
+  context.setLineDash([]);
+  context.restore();
+
+  context.fillStyle = preview.valid ? palette.cyan : "#d86d62";
+  context.font = "700 10px 'DM Mono', monospace";
+  context.textAlign = "center";
+  context.fillText(
+    preview.valid ? "VALID POSITION" : "OUTSIDE PLAYABLE ROOM",
+    preview.x,
+    preview.y - 24,
+  );
+}
+
 const buttons = [];
 
 function clearButtons() {
@@ -613,6 +659,12 @@ function render() {
     game.state === "gameover"
   ) {
     drawDominoRack();
+    for (const domino of game.dominoes) {
+      if (domino.placed) {
+        domino.render(context);
+      }
+    }
+    drawPlacementPreview();
   }
 
   if (game.state === "menu") {
@@ -699,8 +751,87 @@ function handleAction(id) {
   }
 }
 
+canvas.addEventListener("pointerdown", (event) => {
+  if (game.state !== "playing") {
+    return;
+  }
+
+  const point = canvasPoint(event);
+  let selected = [...game.dominoes]
+    .reverse()
+    .find((domino) => domino.placed && domino.containsPoint(point.x, point.y));
+
+  if (!selected) {
+    const rackDominoes = game.dominoes.filter((domino) => !domino.placed);
+    const rackIndex = rackDominoes.findIndex((domino, index) => {
+      const x = 154 + (index % 7) * 58;
+      const y = 478 + Math.floor(index / 7) * 26;
+      return (
+        point.x >= x - 34 &&
+        point.x <= x + 34 &&
+        point.y >= y - 9 &&
+        point.y <= y + 9
+      );
+    });
+    if (rackIndex >= 0) {
+      selected = rackDominoes[rackIndex];
+    }
+  }
+
+  if (!selected) {
+    return;
+  }
+
+  selected.setState("selected");
+  game.selectedDominoId = selected.id;
+  game.draggingDomino = selected;
+  game.invalidPlacement = false;
+  game.dragPreview = {
+    x: point.x,
+    y: point.y,
+    rotation: selected.rotation,
+    valid: isValidRoomPosition(point.x, point.y),
+  };
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (game.state !== "playing" || !game.draggingDomino) {
+    return;
+  }
+  const point = canvasPoint(event);
+  game.dragPreview = {
+    x: point.x,
+    y: point.y,
+    rotation: game.draggingDomino.rotation,
+    valid: isValidRoomPosition(point.x, point.y),
+  };
+});
+
 canvas.addEventListener("pointerup", (event) => {
   const point = canvasPoint(event);
+
+  if (game.state === "playing" && game.draggingDomino) {
+    const valid = isValidRoomPosition(point.x, point.y);
+    game.invalidPlacement = !valid;
+    if (valid) {
+      game.draggingDomino.x = point.x;
+      game.draggingDomino.y = point.y;
+      game.draggingDomino.placed = true;
+      game.draggingDomino.setState("inactive");
+      game.selectedDominoId = null;
+      game.dominoCount = game.dominoes.filter(
+        (domino) => domino.placed,
+      ).length;
+    } else {
+      game.draggingDomino.setState("inactive");
+      game.dragPreview = null;
+      game.selectedDominoId = null;
+    }
+    game.draggingDomino = null;
+    game.dragPreview = null;
+    return;
+  }
+
   const button = buttons.find(
     (item) =>
       point.x >= item.x &&
@@ -720,6 +851,38 @@ window.addEventListener("keydown", (event) => {
     } else if (game.state === "paused") {
       game.state = "playing";
     }
+  }
+
+  if (game.state !== "playing") {
+    return;
+  }
+
+  const selected = game.draggingDomino ??
+    game.dominoes.find((domino) => domino.id === game.selectedDominoId);
+  if (!selected) {
+    return;
+  }
+
+  if (event.key.toLowerCase() === "r") {
+    selected.rotation = (selected.rotation + Math.PI / 2) % (Math.PI * 2);
+    if (game.dragPreview) {
+      game.dragPreview.rotation = selected.rotation;
+      game.dragPreview.valid = isValidRoomPosition(
+        game.dragPreview.x,
+        game.dragPreview.y,
+      );
+    }
+  }
+
+  if (event.key === "Delete" || event.key === "Backspace") {
+    selected.placed = false;
+    selected.setState("inactive");
+    game.selectedDominoId = null;
+    game.draggingDomino = null;
+    game.dragPreview = null;
+    game.dominoCount = game.dominoes.filter(
+      (domino) => domino.placed,
+    ).length;
   }
 });
 
