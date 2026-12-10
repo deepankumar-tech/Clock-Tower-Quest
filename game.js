@@ -1463,6 +1463,28 @@ function moveButtonFocus(direction) {
   game.focusedButtonId = buttons[nextIndex].id;
 }
 
+function cyclePlacedDomino(direction) {
+  const placedDominoes = game.dominoes.filter((domino) => domino.placed);
+  if (placedDominoes.length === 0) {
+    return false;
+  }
+  const currentIndex = placedDominoes.findIndex(
+    (domino) => domino.id === game.selectedDominoId,
+  );
+  const nextIndex = currentIndex < 0
+    ? direction > 0 ? 0 : placedDominoes.length - 1
+    : (currentIndex + direction + placedDominoes.length) %
+      placedDominoes.length;
+  const current = placedDominoes[currentIndex];
+  if (current?.state === "selected") {
+    current.setState("inactive");
+  }
+  const next = placedDominoes[nextIndex];
+  next.setState("selected");
+  game.selectedDominoId = next.id;
+  return true;
+}
+
 canvas.addEventListener("pointerdown", (event) => {
   if (game.state !== "playing") {
     return;
@@ -1628,6 +1650,12 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (game.state !== "playing") {
+    return;
+  }
+
+  if (key === "tab" && !game.chainActive &&
+      cyclePlacedDomino(event.shiftKey ? -1 : 1)) {
+    event.preventDefault();
     return;
   }
 
