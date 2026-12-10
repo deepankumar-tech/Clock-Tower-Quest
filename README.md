@@ -121,3 +121,10 @@ configurable paths, visible motion indicators, and continuous collision checks.
 Level 2 uses a single 60-second delta-time countdown that pauses with the
 game, warns at ten seconds, resets on restart, and enters the retryable
 game-over state at timeout.
+
+## Phase 17 — Advanced domino interactions
+
+Level 2 placement and chain interactions now account for moving platforms,
+moving obstacles, changing bounds, and disconnected arrangements. The HUD
+reports selected domino and chain progress, while invalid placement remains
+clearly indicated.

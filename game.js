@@ -965,6 +965,24 @@ function drawHud() {
   context.textAlign = "right";
   context.fillText(`ATTEMPTS ${String(game.attempts).padStart(2, "0")}`, 1164, 198);
 
+  const selected = game.dominoes.find(
+    (domino) => domino.id === game.selectedDominoId,
+  );
+  context.textAlign = "left";
+  context.fillStyle = palette.muted;
+  context.font = "9px 'DM Mono', monospace";
+  context.fillText(
+    `SELECTED ${selected ? selected.id.replace("domino-", "#") : "NONE"}`,
+    116,
+    224,
+  );
+  context.textAlign = "center";
+  context.fillText(
+    `CHAIN ${game.reactionSequence.length} / ${game.dominoes.filter((domino) => domino.placed).length}`,
+    640,
+    224,
+  );
+
   if (game.level === 2) {
     const seconds = Math.ceil(game.countdownRemaining);
     context.fillStyle =
