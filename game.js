@@ -1265,7 +1265,45 @@ function startLevel() {
   canvas.focus();
 }
 
+function resetGameplayState() {
+  game.dominoCount = 0;
+  game.targetStatus = "STANDBY";
+  game.targetActivated = false;
+  game.completionTriggered = false;
+  game.reactionSequence = [];
+  game.activatedDominoIds = new Set();
+  game.chainActive = false;
+  game.draggingDomino = null;
+  game.dragPreview = null;
+  game.selectedDominoId = null;
+  game.particles = [];
+  for (const domino of game.dominoes) {
+    domino.placed = false;
+    domino.rotation = 0;
+    domino.fallAngle = 0;
+    domino.fallVelocity = 0;
+    domino.setState("inactive");
+  }
+  game.stageGeometry.phase = 0;
+  for (const section of game.stageGeometry.shiftingSections) {
+    section.y = section.baseY;
+  }
+  for (const platform of game.movingPlatforms) {
+    platform.x = platform.baseX;
+  }
+  for (const obstacle of game.movingObstacles) {
+    obstacle.y = obstacle.baseY;
+  }
+  if (game.level === 2) {
+    game.countdownRemaining = game.countdownDuration;
+    game.countdownActive = true;
+  } else {
+    game.countdownActive = false;
+  }
+}
+
 function restartLevel() {
+  resetGameplayState();
   game.dominoCount = 0;
   game.targetStatus = "STANDBY";
   game.attempts += 1;

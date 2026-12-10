@@ -152,3 +152,9 @@ state, and Level 2 countdown warnings without covering puzzle interactions.
 The game now uses lightweight Web Audio tones for placement and chain/target
 events, respects the existing mute setting, and uses a bounded particle pool
 for falling and target activation feedback.
+
+## Phase 22 — Failure, recovery, and optimization
+
+Recovery now centrally resets domino state, reactions, target state, particles,
+moving geometry, platforms, obstacles, timers, and drag state. Restart logic
+uses bounded effects and avoids stale state continuing into a replay.
