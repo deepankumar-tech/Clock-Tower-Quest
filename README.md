@@ -134,3 +134,9 @@ clearly indicated.
 Level 2 now exposes synchronized puzzle-state clues, shifting floor
 configurations, moving obstacles, and a visible route from the starting area
 through platform geometry to the target.
+
+## Phase 19 — Frozen Reactor Level 2
+
+Level 2 is now presented as “FROZEN REACTOR” and transitions from Level 1 with
+the existing controls, domino physics, chain system, target objective,
+dynamic geometry, moving hazards, countdown, retry, and completion states.

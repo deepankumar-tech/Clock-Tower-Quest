@@ -255,7 +255,11 @@ function drawHeader() {
   context.fillStyle = palette.cream;
   context.font = "600 18px 'DM Mono', monospace";
   context.textAlign = "left";
-  context.fillText("DOMINO TRAINING ROOM", room.left + 42, 76);
+  context.fillText(
+    game.level === 2 ? "FROZEN REACTOR" : "DOMINO TRAINING ROOM",
+    room.left + 42,
+    76,
+  );
 
   context.fillStyle = palette.muted;
   context.font = "12px 'DM Mono', monospace";
