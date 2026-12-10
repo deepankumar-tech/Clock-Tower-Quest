@@ -27,6 +27,7 @@ const game = {
   dominoLimit: 12,
   targetStatus: "STANDBY",
   attempts: 0,
+  levelAttempts: { 1: 0, 2: 0 },
   settings: {
     sound: true,
     reducedMotion:
@@ -1449,7 +1450,8 @@ function startLevel(level = 1) {
   game.level = level;
   resetGameplayState();
   game.state = "playing";
-  game.attempts += 1;
+  game.levelAttempts[level] += 1;
+  game.attempts = game.levelAttempts[level];
   canvas.focus();
   announceStatus(`Level ${level} started. Place dominoes and connect the chain.`);
 }
@@ -1498,7 +1500,8 @@ function resetGameplayState() {
 
 function restartLevel() {
   resetGameplayState();
-  game.attempts += 1;
+  game.levelAttempts[game.level] += 1;
+  game.attempts = game.levelAttempts[game.level];
   game.state = "playing";
   canvas.focus();
   announceStatus("Level restarted.");
