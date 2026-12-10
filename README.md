@@ -115,3 +115,9 @@ remain synchronized, while Level 1 keeps its static room.
 
 Level 2 now contains reusable moving platforms and obstacles with sinusoidal
 configurable paths, visible motion indicators, and continuous collision checks.
+
+## Phase 16 — Countdown challenge
+
+Level 2 uses a single 60-second delta-time countdown that pauses with the
+game, warns at ten seconds, resets on restart, and enters the retryable
+game-over state at timeout.

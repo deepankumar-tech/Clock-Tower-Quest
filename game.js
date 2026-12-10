@@ -52,6 +52,9 @@ const game = {
   movingObstacles: [
     { x: 840, y: 330, width: 34, height: 140, baseY: 330, rangeY: 48, speed: 0.58 },
   ],
+  countdownDuration: 60,
+  countdownRemaining: 60,
+  countdownActive: false,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -961,6 +964,19 @@ function drawHud() {
   context.fillText("SELECT · PLACE · ROTATE · IGNITE", 116, 198);
   context.textAlign = "right";
   context.fillText(`ATTEMPTS ${String(game.attempts).padStart(2, "0")}`, 1164, 198);
+
+  if (game.level === 2) {
+    const seconds = Math.ceil(game.countdownRemaining);
+    context.fillStyle =
+      seconds <= 10 ? "#d86d62" : palette.amber;
+    context.font = "700 18px 'DM Mono', monospace";
+    context.textAlign = "right";
+    context.fillText(
+      `TIME ${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`,
+      1164,
+      224,
+    );
+  }
 }
 
 function drawEndScreen(type) {
@@ -1059,6 +1075,26 @@ function render() {
   }
 }
 
+function updateCountdown(deltaTime) {
+  if (
+    game.level !== 2 ||
+    game.state !== "playing" ||
+    !game.countdownActive
+  ) {
+    return;
+  }
+
+  game.countdownRemaining = Math.max(
+    0,
+    game.countdownRemaining - deltaTime,
+  );
+  if (game.countdownRemaining <= 0 && game.state === "playing") {
+    game.countdownActive = false;
+    game.targetStatus = "TIMEOUT";
+    game.state = "gameover";
+  }
+}
+
 let previousTime = 0;
 
 function startLevel2() {
@@ -1068,6 +1104,8 @@ function startLevel2() {
   game.targetStatus = "STANDBY";
   game.attempts += 1;
   game.score = 0;
+  game.countdownRemaining = game.countdownDuration;
+  game.countdownActive = true;
   game.stageGeometry.phase = 0;
   for (const section of game.stageGeometry.shiftingSections) {
     section.y = section.baseY;
@@ -1122,6 +1160,10 @@ function restartLevel() {
   game.targetStatus = "STANDBY";
   game.attempts += 1;
   game.score = 0;
+  if (game.level === 2) {
+    game.countdownRemaining = game.countdownDuration;
+    game.countdownActive = true;
+  }
   game.state = "playing";
   for (const domino of game.dominoes) {
     domino.placed = false;
@@ -1360,6 +1402,7 @@ function frame(timestamp) {
     updateDominoPhysics(deltaTime);
     updateTargetActivation();
     updateStageGeometry(deltaTime);
+    updateCountdown(deltaTime);
   }
   render();
   window.requestAnimationFrame(frame);
