@@ -671,9 +671,14 @@ function updateTargetActivation() {
     1000 - (game.attempts - 1) * 100 - game.dominoCount * 25,
   );
   try {
-    localStorage.setItem("dominoReactor.level1Completed", "true");
-    localStorage.setItem("dominoReactor.level2Unlocked", "true");
-    localStorage.setItem("dominoReactor.level1Score", String(game.score));
+    if (game.level === 1) {
+      localStorage.setItem("dominoReactor.level1Completed", "true");
+      localStorage.setItem("dominoReactor.level2Unlocked", "true");
+      localStorage.setItem("dominoReactor.level1Score", String(game.score));
+    } else {
+      localStorage.setItem("dominoReactor.level2Completed", "true");
+      localStorage.setItem("dominoReactor.level2Score", String(game.score));
+    }
   } catch {
     // Persistence is optional when browser storage is unavailable.
   }
@@ -1334,11 +1339,6 @@ function handleAction(id) {
   } else if (id === "retry") {
     restartLevel();
   } else if (id === "continue") {
-    try {
-      localStorage.setItem("dominoReactor.level2Unlocked", "true");
-    } catch {
-      // The menu remains usable when browser storage is unavailable.
-    }
     game.state = "levels";
   } else if (id === "menu") {
     game.state = "menu";
