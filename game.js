@@ -1622,9 +1622,12 @@ window.addEventListener("keydown", (event) => {
 });
 
 function frame(timestamp) {
-  const deltaTime = previousTime === 0 ? 0 : (timestamp - previousTime) / 1000;
+  const elapsedTime = previousTime === 0
+    ? 0
+    : Math.max(0, (timestamp - previousTime) / 1000);
+  const deltaTime = Math.min(elapsedTime, 0.05);
   previousTime = timestamp;
-  game.elapsed += Math.min(deltaTime, 0.05);
+  game.elapsed += deltaTime;
   updateParticles(deltaTime);
   if (game.state === "playing") {
     detectCollisions();
