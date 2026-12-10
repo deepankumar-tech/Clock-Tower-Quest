@@ -678,6 +678,17 @@ function loadProgress() {
   game.progress.level2BestScore = storedScore("dominoReactor.level2BestScore");
 }
 
+function loadSettings() {
+  const sound = readStoredValue("dominoReactor.sound");
+  const reducedMotion = readStoredValue("dominoReactor.reducedMotion");
+  if (sound !== null) {
+    game.settings.sound = sound === "true";
+  }
+  if (reducedMotion !== null) {
+    game.settings.reducedMotion = reducedMotion === "true";
+  }
+}
+
 function recordBestScore(level, score) {
   const key = `dominoReactor.level${level}BestScore`;
   const property = `level${level}BestScore`;
@@ -687,6 +698,7 @@ function recordBestScore(level, score) {
 }
 
 loadProgress();
+loadSettings();
 
 function updateTargetActivation() {
   if (game.targetActivated || game.completionTriggered) {
@@ -1374,8 +1386,13 @@ function handleAction(id) {
     game.state = "menu";
   } else if (id === "toggleSound") {
     game.settings.sound = !game.settings.sound;
+    writeStoredValue("dominoReactor.sound", String(game.settings.sound));
   } else if (id === "toggleMotion") {
     game.settings.reducedMotion = !game.settings.reducedMotion;
+    writeStoredValue(
+      "dominoReactor.reducedMotion",
+      String(game.settings.reducedMotion),
+    );
   } else if (id === "pauseHud") {
     game.previousState = "playing";
     game.state = "paused";
