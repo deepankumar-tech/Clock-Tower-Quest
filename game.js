@@ -1710,6 +1710,38 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (
+    selected.placed &&
+    !game.chainActive &&
+    ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)
+  ) {
+    event.preventDefault();
+    const step = event.shiftKey ? 40 : 12;
+    const movement = {
+      arrowup: { x: 0, y: -step },
+      arrowdown: { x: 0, y: step },
+      arrowleft: { x: -step, y: 0 },
+      arrowright: { x: step, y: 0 },
+    }[key];
+    const nextPosition = {
+      x: selected.x + movement.x,
+      y: selected.y + movement.y,
+    };
+    const error = getPlacementError(
+      nextPosition.x,
+      nextPosition.y,
+      selected.id,
+    );
+    if (error === null) {
+      selected.x = nextPosition.x;
+      selected.y = nextPosition.y;
+      announceStatus("Selected domino moved.");
+    } else {
+      announceStatus(error);
+    }
+    return;
+  }
+
   if (key === "f" || event.code === "Space") {
     event.preventDefault();
     if (selected.placed) {
