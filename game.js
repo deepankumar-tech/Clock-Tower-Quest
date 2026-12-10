@@ -21,7 +21,8 @@ const game = {
   attempts: 0,
   settings: {
     sound: true,
-    reducedMotion: false,
+    reducedMotion:
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
   },
   dominoes: [],
   selectedDominoId: null,
