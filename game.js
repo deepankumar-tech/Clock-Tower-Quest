@@ -35,6 +35,7 @@ const game = {
   targetActivated: false,
   completionTriggered: false,
   tutorialStep: 0,
+  score: 0,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -531,6 +532,17 @@ function updateTargetActivation() {
   game.targetStatus = "ACTIVE";
   game.completionTriggered = true;
   game.tutorialStep = 5;
+  game.score = Math.max(
+    100,
+    1000 - (game.attempts - 1) * 100 - game.dominoCount * 25,
+  );
+  try {
+    localStorage.setItem("dominoReactor.level1Completed", "true");
+    localStorage.setItem("dominoReactor.level2Unlocked", "true");
+    localStorage.setItem("dominoReactor.level1Score", String(game.score));
+  } catch {
+    // Persistence is optional when browser storage is unavailable.
+  }
   window.setTimeout(() => {
     if (game.targetActivated) {
       game.state = "complete";
@@ -704,6 +716,13 @@ function drawMainMenu() {
 
 function drawLevelSelection() {
   clearButtons();
+  let level2Unlocked = false;
+  try {
+    level2Unlocked =
+      localStorage.getItem("dominoReactor.level2Unlocked") === "true";
+  } catch {
+    level2Unlocked = false;
+  }
   context.fillStyle = "rgba(10, 17, 20, 0.88)";
   context.fillRect(0, 0, game.width, game.height);
   drawPanel(340, 116, 600, 460);
@@ -730,13 +749,17 @@ function drawLevelSelection() {
   context.fillStyle = "rgba(169, 186, 176, 0.08)";
   roundedRect(context, 400, 337, 480, 112, 8);
   context.fill();
-  context.fillStyle = palette.muted;
+  context.fillStyle = level2Unlocked ? palette.amber : palette.muted;
   context.font = "700 12px 'DM Mono', monospace";
   context.fillText("02", 640, 364);
   context.font = "700 18px 'Space Grotesk', sans-serif";
-  context.fillText("LEVEL LOCKED", 640, 402);
+  context.fillText(level2Unlocked ? "LEVEL 2 UNLOCKED" : "LEVEL LOCKED", 640, 402);
   context.font = "11px 'DM Mono', monospace";
-  context.fillText("COMPLETE LEVEL 1 TO UNLOCK", 640, 430);
+  context.fillText(
+    level2Unlocked ? "READY FOR MASTER PROMPT 2" : "COMPLETE LEVEL 1 TO UNLOCK",
+    640,
+    430,
+  );
 
   addButton("level1", 500, 474, 280, 44, "SELECT LEVEL 1");
   addButton("back", 560, 530, 160, 36, "BACK", "dark");
@@ -849,7 +872,9 @@ function drawEndScreen(type) {
   context.fillStyle = palette.muted;
   context.font = "12px 'DM Mono', monospace";
   context.fillText(
-    isComplete ? `ATTEMPTS · ${String(game.attempts).padStart(2, "0")}` : "REBUILD THE REACTION",
+    isComplete
+      ? `SCORE · ${String(game.score).padStart(4, "0")}  ·  ATTEMPTS · ${String(game.attempts).padStart(2, "0")}`
+      : "REBUILD THE REACTION",
     640,
     300,
   );
@@ -933,6 +958,7 @@ function startLevel() {
   game.dominoCount = 0;
   game.targetStatus = "STANDBY";
   game.attempts += 1;
+  game.score = 0;
   for (const domino of game.dominoes) {
     domino.placed = false;
     domino.rotation = 0;
@@ -953,6 +979,7 @@ function restartLevel() {
   game.dominoCount = 0;
   game.targetStatus = "STANDBY";
   game.attempts += 1;
+  game.score = 0;
   game.state = "playing";
   for (const domino of game.dominoes) {
     domino.placed = false;

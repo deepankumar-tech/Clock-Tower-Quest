@@ -96,3 +96,11 @@ A contextual in-game panel now tracks selection, placement, rotation,
 arrangement, chain ignition, and target activation. The tutorial can restart
 from the Pause menu and advances automatically as the player performs each
 control step.
+
+## Phase 13 — Level 1 completion and progression
+
+Level 1 now calculates a completion score, shows attempts and replay/restart
+options, unlocks Level 2 after target activation, and stores Level 1 completion
+plus its score in browser localStorage. Restart resets the puzzle and reaction
+state, while Continue and Level Selection preserve the Master Prompt 2-ready
+project structure.
