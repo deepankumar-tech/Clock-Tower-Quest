@@ -167,9 +167,13 @@ puzzle game with Level 1: Domino Training Room and Level 2: Frozen Reactor.
 ### Controls
 
 - Mouse or pointer: select, drag, place, and reposition dominoes.
+- Menus: focus the Canvas, then use the arrow keys and Enter.
+- During a level: Tab cycles through dominoes; arrow keys move the selected
+  domino or placement preview; Enter places a keyboard-selected domino.
 - `R`: rotate a selected domino.
 - `F` or `Space`: activate the chain reaction.
 - `Delete` or `Backspace`: return a placed domino to the rack.
+- `Ctrl+Z` / `Cmd+Z`: undo; `Ctrl+Y` / `Cmd+Shift+Z`: redo layout changes.
 - `P` or `Escape`: pause or resume.
 
 ### Features
@@ -179,6 +183,9 @@ puzzle game with Level 1: Domino Training Room and Level 2: Frozen Reactor.
 - Rotation-aware collision checks for dominoes, floor, walls, target, and Level 2 hazards.
 - Delta-time falling physics and duplicate-safe chain reaction sequencing.
 - Level 1 tutorial, score, attempts, replay, and Level 2 unlock persistence.
+- Persistent best scores, audio preferences, and reduced-motion preferences.
+- Keyboard navigation and placement, accessible status announcements, and
+  undo/redo for domino layout changes.
 - Level 2 shifting stage sections, moving platforms, moving obstacles, countdown, and timeout recovery.
 - Lightweight Web Audio tones and bounded visual particles with mute support.
 - Responsive 1280×720 Canvas rendering and browser localStorage progression.
@@ -202,9 +209,9 @@ Then open `http://localhost:8000`.
 - `audio/` — optional audio assets.
 - `scripts/` — reusable modules and future gameplay extensions.
 
-### Known limitations
+### Validation
 
-- This Windows environment does not expose `node` or `python`, so automated
-  JavaScript syntax and local HTTP/browser automation could not run here.
-- Git diff validation and remote push verification are available; external
-  visual automation was not available during final integration.
+- The game was smoke-tested in a browser for startup, keyboard navigation,
+  pointer and keyboard placement, undo/redo, and progression persistence.
+- No standalone JavaScript unit-test or lint runner is configured in this
+  dependency-free project.

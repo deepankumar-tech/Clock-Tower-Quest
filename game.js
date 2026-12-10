@@ -1801,6 +1801,10 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (key === "delete" || key === "backspace") {
+    event.preventDefault();
+  }
+
   if ((event.ctrlKey || event.metaKey) && key === "z") {
     event.preventDefault();
     if (event.shiftKey) {
@@ -1927,8 +1931,11 @@ window.addEventListener("keydown", (event) => {
     announceStatus("Selected domino rotated.");
   }
 
-  if (event.key === "Delete" || event.key === "Backspace") {
-    event.preventDefault();
+  if (key === "delete" || key === "backspace") {
+    if (!selected.placed) {
+      announceStatus("Selected domino is already in the rack.");
+      return;
+    }
     recordUndoSnapshot(selected, selected);
     selected.placed = false;
     selected.setState("inactive");
