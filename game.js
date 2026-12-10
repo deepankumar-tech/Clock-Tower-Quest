@@ -105,22 +105,20 @@ class Domino {
     this.activated = state === "activated";
   }
 
-  getCollisionBounds() {
-    const halfWidth = this.width / 2;
-    const halfHeight = this.height / 2;
+  getCollisionBounds(x = this.x, y = this.y, rotation = this.rotation) {
     const angle = Math.atan2(
-      this.height * Math.sin(this.rotation),
-      this.width * Math.cos(this.rotation),
+      this.height * Math.sin(rotation),
+      this.width * Math.cos(rotation),
     );
     const rotatedWidth =
-      Math.abs(this.width * Math.cos(this.rotation)) +
-      Math.abs(this.height * Math.sin(this.rotation));
+      Math.abs(this.width * Math.cos(rotation)) +
+      Math.abs(this.height * Math.sin(rotation));
     const rotatedHeight =
-      Math.abs(this.width * Math.sin(this.rotation)) +
-      Math.abs(this.height * Math.cos(this.rotation));
+      Math.abs(this.width * Math.sin(rotation)) +
+      Math.abs(this.height * Math.cos(rotation));
     return {
-      x: this.x - rotatedWidth / 2,
-      y: this.y - rotatedHeight / 2,
+      x: x - rotatedWidth / 2,
+      y: y - rotatedHeight / 2,
       width: rotatedWidth,
       height: rotatedHeight,
       angle,
@@ -414,12 +412,17 @@ function drawDominoRack() {
 }
 
 function isValidRoomPosition(x, y, excludedId = null) {
+  const draggedDomino = game.draggingDomino ??
+    game.dominoes.find((domino) => domino.id === excludedId);
+  const bounds = draggedDomino
+    ? draggedDomino.getCollisionBounds(x, y)
+    : { x: x - 34, y: y - 9, width: 68, height: 18 };
   if (
     !(
-    x - 34 >= room.left &&
-    x + 34 <= room.right &&
-    y - 9 >= 180 &&
-    y + 9 <= room.floorTop
+      bounds.x >= room.left &&
+      bounds.x + bounds.width <= room.right &&
+      bounds.y >= 180 &&
+      bounds.y + bounds.height <= room.floorTop
     )
   ) {
     return false;
@@ -435,10 +438,7 @@ function isValidRoomPosition(x, y, excludedId = null) {
     if (!domino.placed || domino.id === excludedId) {
       continue;
     }
-    if (
-      Math.abs(x - domino.x) < 76 &&
-      Math.abs(y - domino.y) < 26
-    ) {
+    if (boundsOverlap(bounds, domino.getCollisionBounds(), 1)) {
       return false;
     }
   }
