@@ -50,3 +50,10 @@ The Canvas now supports mouse selection and dragging, rack and placed-domino
 selection, responsive placement previews, invalid-position feedback, R-key
 rotation, and Delete/Backspace repositioning. Placements remain constrained
 to the visible playable room.
+
+## Phase 6 — Domino placement and rotation
+
+Placement is limited to 12 dominoes and rejects positions that overlap existing
+dominoes or cross room boundaries. Rotation remains synchronized with the
+collision preview, repositioning is supported, and invalid placements retain
+the rack or placed state safely.

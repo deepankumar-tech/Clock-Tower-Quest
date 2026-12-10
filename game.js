@@ -354,13 +354,36 @@ function drawDominoRack() {
   });
 }
 
-function isValidRoomPosition(x, y) {
-  return (
+function isValidRoomPosition(x, y, excludedId = null) {
+  if (
+    !(
     x - 34 >= room.left &&
     x + 34 <= room.right &&
     y - 9 >= 180 &&
     y + 9 <= room.floorTop
-  );
+    )
+  ) {
+    return false;
+  }
+
+  if (!game.draggingDomino?.placed &&
+      game.dominoCount >= game.dominoLimit &&
+      excludedId === null) {
+    return false;
+  }
+
+  for (const domino of game.dominoes) {
+    if (!domino.placed || domino.id === excludedId) {
+      continue;
+    }
+    if (
+      Math.abs(x - domino.x) < 76 &&
+      Math.abs(y - domino.y) < 26
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function drawPlacementPreview() {
@@ -790,7 +813,7 @@ canvas.addEventListener("pointerdown", (event) => {
     x: point.x,
     y: point.y,
     rotation: selected.rotation,
-    valid: isValidRoomPosition(point.x, point.y),
+    valid: isValidRoomPosition(point.x, point.y, selected.id),
   };
 });
 
@@ -803,7 +826,11 @@ canvas.addEventListener("pointermove", (event) => {
     x: point.x,
     y: point.y,
     rotation: game.draggingDomino.rotation,
-    valid: isValidRoomPosition(point.x, point.y),
+    valid: isValidRoomPosition(
+      point.x,
+      point.y,
+      game.draggingDomino.id,
+    ),
   };
 });
 
@@ -811,7 +838,11 @@ canvas.addEventListener("pointerup", (event) => {
   const point = canvasPoint(event);
 
   if (game.state === "playing" && game.draggingDomino) {
-    const valid = isValidRoomPosition(point.x, point.y);
+    const valid = isValidRoomPosition(
+      point.x,
+      point.y,
+      game.draggingDomino.id,
+    );
     game.invalidPlacement = !valid;
     if (valid) {
       game.draggingDomino.x = point.x;
@@ -870,6 +901,7 @@ window.addEventListener("keydown", (event) => {
       game.dragPreview.valid = isValidRoomPosition(
         game.dragPreview.x,
         game.dragPreview.y,
+        selected.id,
       );
     }
   }
