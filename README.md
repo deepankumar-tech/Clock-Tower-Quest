@@ -128,3 +128,9 @@ Level 2 placement and chain interactions now account for moving platforms,
 moving obstacles, changing bounds, and disconnected arrangements. The HUD
 reports selected domino and chain progress, while invalid placement remains
 clearly indicated.
+
+## Phase 18 — Dynamic puzzle mechanics
+
+Level 2 now exposes synchronized puzzle-state clues, shifting floor
+configurations, moving obstacles, and a visible route from the starting area
+through platform geometry to the target.

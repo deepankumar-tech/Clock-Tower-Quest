@@ -55,6 +55,7 @@ const game = {
   countdownDuration: 60,
   countdownRemaining: 60,
   countdownActive: false,
+  puzzleConfiguration: 0,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -549,6 +550,8 @@ function drawLevel2Environment() {
   context.font = "700 10px 'DM Mono', monospace";
   context.textAlign = "left";
   context.fillText("SHIFTING STAGE GEOMETRY", room.left + 12, 118);
+  context.fillStyle = palette.amber;
+  context.fillText("ROUTE: START → PLATFORM → TARGET", 800, 118);
 
   for (const section of game.stageGeometry.shiftingSections) {
     context.fillStyle = "#345052";
