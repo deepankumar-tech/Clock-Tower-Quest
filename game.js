@@ -1723,8 +1723,9 @@ canvas.addEventListener("pointerup", (event) => {
     );
     game.invalidPlacement = !valid;
     if (valid) {
-      recordUndoSnapshot(game.draggingDomino, game.dragSnapshot);
-      placeDominoAt(game.draggingDomino, point.x, point.y);
+      if (placeDominoAt(game.draggingDomino, point.x, point.y)) {
+        recordUndoSnapshot(game.draggingDomino, game.dragSnapshot);
+      }
     } else {
       announceStatus(
         getPlacementError(point.x, point.y, game.draggingDomino.id) ??
@@ -1912,8 +1913,14 @@ window.addEventListener("keydown", (event) => {
   if (key === "enter" && !selected.placed && game.dragPreview) {
     event.preventDefault();
     if (game.dragPreview.valid) {
-      recordUndoSnapshot(selected, selected);
+      const snapshot = {
+        x: selected.x,
+        y: selected.y,
+        rotation: selected.rotation,
+        placed: selected.placed,
+      };
       if (placeDominoAt(selected, game.dragPreview.x, game.dragPreview.y)) {
+        recordUndoSnapshot(selected, snapshot);
         game.dragPreview = null;
       }
     } else {
