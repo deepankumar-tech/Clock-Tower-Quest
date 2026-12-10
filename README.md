@@ -89,3 +89,10 @@ Level 1 now uses the static “DOMINO TRAINING ROOM” environment with a clear
 rack, low-hazard console obstacle, starting area, target device, and spacious
 beginner route. All room boundaries and visual labels remain visible at
 different responsive Canvas sizes.
+
+## Phase 12 — Interactive Level 1 tutorial
+
+A contextual in-game panel now tracks selection, placement, rotation,
+arrangement, chain ignition, and target activation. The tutorial can restart
+from the Pause menu and advances automatically as the player performs each
+control step.

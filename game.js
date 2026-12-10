@@ -34,6 +34,7 @@ const game = {
   chainActive: false,
   targetActivated: false,
   completionTriggered: false,
+  tutorialStep: 0,
 };
 
 for (let index = 0; index < 12; index += 1) {
@@ -529,6 +530,7 @@ function updateTargetActivation() {
   game.targetActivated = true;
   game.targetStatus = "ACTIVE";
   game.completionTriggered = true;
+  game.tutorialStep = 5;
   window.setTimeout(() => {
     if (game.targetActivated) {
       game.state = "complete";
@@ -558,6 +560,42 @@ function activateNeighborDominoes(domino) {
       break;
     }
   }
+}
+
+function drawTutorial() {
+  if (game.state !== "playing" || game.tutorialStep > 5) {
+    return;
+  }
+
+  const instructions = [
+    "01  Select a domino from the rack",
+    "02  Drag it into the playable room",
+    "03  Press R to rotate before placement",
+    "04  Arrange several dominoes together",
+    "05  Press F or Space to start",
+    "06  Reach the target with the chain",
+  ];
+
+  context.fillStyle = "rgba(16, 24, 32, 0.92)";
+  roundedRect(context, 94, 218, 270, 92, 8);
+  context.fill();
+  context.strokeStyle = "rgba(242, 184, 75, 0.30)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.fillStyle = palette.amber;
+  context.font = "700 9px 'DM Mono', monospace";
+  context.textAlign = "left";
+  context.fillText("GUIDED TRAINING", 112, 240);
+  context.fillStyle = palette.cream;
+  context.font = "600 11px 'DM Mono', monospace";
+  context.fillText(instructions[game.tutorialStep], 112, 270);
+  context.fillStyle = palette.muted;
+  context.font = "9px 'DM Mono', monospace";
+  context.fillText(
+    `STEP ${game.tutorialStep + 1} / ${instructions.length}`,
+    112,
+    292,
+  );
 }
 
 function drawPlacementPreview() {
@@ -745,6 +783,7 @@ function drawPauseMenu() {
   addButton("resume", 520, 296, 240, 44, "RESUME");
   addButton("restart", 520, 352, 240, 44, "RESTART", "dark");
   addButton("menu", 520, 408, 240, 44, "MAIN MENU", "dark");
+  addButton("tutorial", 520, 464, 240, 36, "RESTART TUTORIAL", "dark");
   for (const button of buttons) {
     drawButton(button);
   }
@@ -862,6 +901,7 @@ function render() {
       }
     }
     drawPlacementPreview();
+    drawTutorial();
   }
 
   if (game.state === "menu") {
@@ -905,6 +945,7 @@ function startLevel() {
   game.chainActive = false;
   game.targetActivated = false;
   game.completionTriggered = false;
+  game.tutorialStep = 0;
   canvas.focus();
 }
 
@@ -925,6 +966,7 @@ function restartLevel() {
   game.chainActive = false;
   game.targetActivated = false;
   game.completionTriggered = false;
+  game.tutorialStep = 0;
   canvas.focus();
 }
 
@@ -969,6 +1011,9 @@ function handleAction(id) {
     game.state = "levels";
   } else if (id === "menu") {
     game.state = "menu";
+  } else if (id === "tutorial") {
+    game.tutorialStep = 0;
+    game.state = "playing";
   }
 }
 
@@ -1007,6 +1052,9 @@ canvas.addEventListener("pointerdown", (event) => {
   game.selectedDominoId = selected.id;
   game.draggingDomino = selected;
   game.invalidPlacement = false;
+  if (game.tutorialStep === 0) {
+    game.tutorialStep = 1;
+  }
   game.dragPreview = {
     x: point.x,
     y: point.y,
@@ -1051,6 +1099,9 @@ canvas.addEventListener("pointerup", (event) => {
       game.dominoCount = game.dominoes.filter(
         (domino) => domino.placed,
       ).length;
+      if (game.tutorialStep <= 2) {
+        game.tutorialStep = 3;
+      }
     } else {
       game.draggingDomino.setState("inactive");
       game.dragPreview = null;
@@ -1096,11 +1147,17 @@ window.addEventListener("keydown", (event) => {
       event.code === "Space") {
     if (selected.placed) {
       activateDomino(selected);
+      if (game.tutorialStep === 3) {
+        game.tutorialStep = 4;
+      }
     }
   }
 
   if (event.key.toLowerCase() === "r") {
     selected.rotation = (selected.rotation + Math.PI / 2) % (Math.PI * 2);
+    if (game.tutorialStep === 1) {
+      game.tutorialStep = 2;
+    }
     if (game.dragPreview) {
       game.dragPreview.rotation = selected.rotation;
       game.dragPreview.valid = isValidRoomPosition(
